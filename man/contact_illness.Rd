@@ -58,9 +58,9 @@ without a recovery establishes illness only through the days supported by
 reports. Contact days after follow-up have unknown status. Reports excluded
 as chronic do not extend follow-up.}
 
-\item{max.gap}{maximum number of days before a symptom-free report that it
-covers under \code{healthy = "report"}, as a non-negative whole number or
-\code{Inf} (the default). Alternatives include 14 or 21 days. Reports
+\item{max.gap}{maximum number of days covered before a symptom-free report
+under \code{healthy = "report"}, as a non-negative whole number or
+\code{Inf} (the default). Other choices include 14 or 21 days. Reports
 treated as chronic follow the same rule.}
 }
 \value{
@@ -121,7 +121,7 @@ own definitions.
 other day is "no symptoms", with or without a report that day. With
 \code{healthy = "report"} a day is "no symptoms" only if a report
 without symptoms filed after it covers it, from the date of the previous
-report up to the day before its own, limited to the preceding
+report to the day before the later report, up to a maximum of
 \code{max.gap} days. Days before a participant's first
 report, and days with no such report, are unknown. The exception is a
 report with symptoms (or
