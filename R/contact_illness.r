@@ -155,20 +155,13 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
                             follow_up_end = c("last_healthy",
                                               "end_of_illness"),
                             max.gap = Inf) {
-  if (!is.numeric(max.gap) || length(max.gap) != 1 || is.na(max.gap) ||
-        max.gap < 0 || (is.finite(max.gap) && max.gap != floor(max.gap))) {
-    stop("'max.gap' must be a non-negative whole number or Inf", call. = FALSE)
-  }
+  check_max_gap(max.gap)
   chronic <- match.arg(chronic)
   healthy_rule <- match.arg(healthy)
   follow_up_end <- match.arg(follow_up_end)
   flag_cols <- c(
     ili = "ili", ili_fever = "ili.fever", ili_self = "ili.self",
     ari = "resp.symptoms"
-  )
-  flag_labels <- list(
-    ili = c("ILI", "no ILI"), ili_fever = c("ILI", "no ILI"),
-    ili_self = c("ILI", "no ILI"), ari = c("ARI", "no ARI")
   )
   contacts <- copy(data.table(contacts))
   symptoms <- copy(data.table(symptoms))
@@ -207,72 +200,13 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
   symptoms[, basis := usable$basis[match(row_id, usable$row_id)]]
   symptoms[, valid := !is.na(basis)]
 
-  illness_ends <- copy(evidence$intervals)
-  illness_ends[, season := NULL]
-  illness_ends <- merge(illness_ends, ids, by = "participant_id")
-  illness_ends <- illness_ends[, list(last_illness_end = if (.N) max(last.day)
-                                      else as.Date(character())),
-                               by = group_by]
+  follow_up <- follow_up_table(symptoms, evidence, ids, group_by,
+                               follow_up_end, min.reports)
+  bout_days <- illness_days(evidence, ids, flag_cols)
 
-  ## eligibility and follow-up: from the first report without symptoms to
-  ## the end set by follow_up_end
-  follow_up <- symptoms[, list(
-    n_reports = uniqueN(date),
-    fu_start = if (any(healthy)) min(date[healthy]) else as.Date(NA),
-    fu_end = if (any(healthy)) max(date[healthy]) else as.Date(NA)
-  ), by = group_by]
-  follow_up <- merge(follow_up, illness_ends, by = group_by, all.x = TRUE)
-  follow_up[follow_up_end == "end_of_illness" & !is.na(last_illness_end) &
-              last_illness_end > fu_end, fu_end := last_illness_end]
-  follow_up[, eligible := n_reports >= min.reports & !is.na(fu_start)]
-
-  ## days of illness with the case definitions of their bout
-  bout_cols <- paste0("bout_", names(flag_cols))
-  bout_flag_values <- copy(evidence$bouts[
-    , c("participant_id", "season", "bout", unname(flag_cols)), with = FALSE
-  ])
-  setnames(bout_flag_values, unname(flag_cols), bout_cols)
-  bout_days <- merge(evidence$intervals, bout_flag_values,
-                     by = c("participant_id", "season", "bout"))
-  bout_days[, season := NULL]
-  bout_days <- merge(bout_days, ids, by = "participant_id")
-  bout_days[, c("participant_id", "bout") := NULL]
-
-  ## a report that cannot be placed in time leaves every day since the
-  ## previous report unknown
   setorderv(symptoms, c(group_by, "date"))
-  symptoms[, previous_date := c(as.Date(NA), unique(date))[
-    match(date, unique(date))
-  ], by = group_by]
-  ## A continuing illness without a start date places only the report day:
-  ## the days before it are unknown, as the onset is.
-  unresolved <- symptoms[
-    !healthy & !is_chronic & (!valid | basis == "still.ill.unknown.onset"),
-    list(unknown_start = fifelse(is.na(previous_date), date, previous_date + 1),
-         unknown_end = fifelse(valid, date - 1, date)),
-    by = group_by
-  ]
-
-  ## Continuing illness gives no recovery date. Until the next observation,
-  ## days after that report are uncertain unless shared bout evidence covers
-  ## them; absence of another report cannot establish recovery.
-  symptoms[, next_date := c(unique(date)[-1], as.Date(NA))[
-    match(date, unique(date))
-  ], by = group_by]
-  continuing <- symptoms[
-    !healthy & !is_chronic & !is.na(symptoms.end.option) &
-      symptoms.end.option == "still_ill" & is.na(symptoms.end.date) &
-      !is.na(next_date) & next_date > date + 1,
-    list(unknown_start = date + 1, unknown_end = next_date - 1), by = group_by
-  ]
-  unresolved <- rbind(unresolved, continuing)
-
-  covered <- symptoms[
-    (healthy | is_chronic) & !is.na(previous_date),
-    list(cover_start = if (is.infinite(max.gap)) previous_date else
-           pmax(previous_date, date - max.gap), cover_end = date - 1),
-    by = group_by
-  ]
+  unresolved <- unknown_spans(symptoms, group_by)
+  covered <- covered_spans(symptoms, group_by, max.gap)
 
   key_cols <- c(group_by, "contact.date")
   keys <- unique(contacts[has_key(contacts) & !is.na(contact.date),
@@ -286,33 +220,127 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
     default = "in follow-up"
   )]
 
+  status <- merge_day_evidence(
+    keys, key_cols, group_by, flag_cols,
+    list(bout_days = bout_days, unresolved = unresolved, covered = covered,
+         symptoms = symptoms, usable = usable)
+  )
+  status <- classify_contacts(status, healthy_rule, flag_cols)
+  keep <- c(key_cols, "follow_up", "current_symptoms",
+            paste0("current_", names(flag_cols)),
+            paste0("bout_", names(flag_cols)))
+  merge(contacts, status[, keep, with = FALSE], by = key_cols, all.x = TRUE)
+}
+
+## Checks that `max.gap` is a non-negative whole number or Inf.
+check_max_gap <- function(max.gap) {
+  valid <- is.numeric(max.gap) && length(max.gap) == 1 && !is.na(max.gap) &&
+    max.gap >= 0 && (is.infinite(max.gap) || max.gap == floor(max.gap))
+  if (!valid) {
+    stop("'max.gap' must be a non-negative whole number or Inf", call. = FALSE)
+  }
+  invisible(max.gap)
+}
+
+## Eligibility and follow-up per participant: from the first report without
+## symptoms to the end set by `follow_up_end`.
+follow_up_table <- function(symptoms, evidence, ids, group_by,
+                            follow_up_end, min.reports) {
+  illness_ends <- copy(evidence$intervals)
+  illness_ends[, season := NULL]
+  illness_ends <- merge(illness_ends, ids, by = "participant_id")
+  illness_ends <- illness_ends[, list(last_illness_end = if (.N) max(last.day)
+                                      else as.Date(character())),
+                               by = group_by]
+  follow_up <- symptoms[, list(
+    n_reports = uniqueN(date),
+    fu_start = if (any(healthy)) min(date[healthy]) else as.Date(NA),
+    fu_end = if (any(healthy)) max(date[healthy]) else as.Date(NA)
+  ), by = group_by]
+  follow_up <- merge(follow_up, illness_ends, by = group_by, all.x = TRUE)
+  follow_up[follow_up_end == "end_of_illness" & !is.na(last_illness_end) &
+              last_illness_end > fu_end, fu_end := last_illness_end]
+  follow_up[, eligible := n_reports >= min.reports & !is.na(fu_start)]
+  follow_up
+}
+
+## Days of illness with the case definitions of their bout.
+illness_days <- function(evidence, ids, flag_cols) {
+  bout_cols <- paste0("bout_", names(flag_cols))
+  bout_flag_values <- copy(evidence$bouts[
+    , c("participant_id", "season", "bout", unname(flag_cols)), with = FALSE
+  ])
+  setnames(bout_flag_values, unname(flag_cols), bout_cols)
+  bout_days <- merge(evidence$intervals, bout_flag_values,
+                     by = c("participant_id", "season", "bout"))
+  bout_days[, season := NULL]
+  bout_days <- merge(bout_days, ids, by = "participant_id")
+  bout_days[, c("participant_id", "bout") := NULL]
+  bout_days
+}
+
+## Spans of days with unknown status. A report that cannot be placed in time
+## leaves every day since the previous report unknown. A continuing illness
+## without a start date places only the report day: the days before it are
+## unknown, as the onset is. A continuing illness gives no recovery date, so
+## days after that report are uncertain until the next observation unless
+## shared bout evidence covers them. Adds `previous_date` and `next_date` to
+## `symptoms`.
+unknown_spans <- function(symptoms, group_by) {
+  symptoms[, previous_date := c(as.Date(NA), unique(date))[
+    match(date, unique(date))
+  ], by = group_by]
+  unresolved <- symptoms[
+    !healthy & !is_chronic & (!valid | basis == "still.ill.unknown.onset"),
+    list(unknown_start = fifelse(is.na(previous_date), date, previous_date + 1),
+         unknown_end = fifelse(valid, date - 1, date)),
+    by = group_by
+  ]
+  symptoms[, next_date := c(unique(date)[-1], as.Date(NA))[
+    match(date, unique(date))
+  ], by = group_by]
+  continuing <- symptoms[
+    !healthy & !is_chronic & !is.na(symptoms.end.option) &
+      symptoms.end.option == "still_ill" & is.na(symptoms.end.date) &
+      !is.na(next_date) & next_date > date + 1,
+    list(unknown_start = date + 1, unknown_end = next_date - 1), by = group_by
+  ]
+  rbind(unresolved, continuing)
+}
+
+## Spans of days that a later report without symptoms (or a chronic one)
+## covers, limited to `max.gap` days before that report.
+covered_spans <- function(symptoms, group_by, max.gap) {
+  symptoms[
+    (healthy | is_chronic) & !is.na(previous_date),
+    list(cover_start = if (is.infinite(max.gap)) previous_date else
+           pmax(previous_date, date - max.gap), cover_end = date - 1),
+    by = group_by
+  ]
+}
+
+## Joins the evidence for each contact day onto the contact keys.
+merge_day_evidence <- function(keys, key_cols, group_by, flag_cols, ev) {
+  bout_cols <- grep("^bout_", colnames(ev$bout_days), value = TRUE)
   ## a contact day in two bouts takes the combined flags of both
-  in_bout <- merge(keys[, key_cols, with = FALSE], bout_days,
+  in_bout <- merge(keys[, key_cols, with = FALSE], ev$bout_days,
                    by = group_by, allow.cartesian = TRUE)
   in_bout <- in_bout[contact.date >= first.day & contact.date <= last.day]
   in_bout <- in_bout[, c(list(bouted = TRUE), lapply(.SD, any_t)),
                      by = key_cols, .SDcols = bout_cols]
 
-  unknown <- merge(keys[, key_cols, with = FALSE], unresolved,
-                   by = group_by, allow.cartesian = TRUE)
-  unknown <- unique(unknown[
-    contact.date >= unknown_start & contact.date <= unknown_end,
-    key_cols, with = FALSE
-  ])
+  unknown <- days_within(keys, key_cols, group_by, ev$unresolved,
+                         "unknown_start", "unknown_end")
   unknown[, unresolved := TRUE]
-
-  covered <- merge(keys[, key_cols, with = FALSE], covered,
-                   by = group_by, allow.cartesian = TRUE)
-  covered <- unique(covered[
-    contact.date >= cover_start & contact.date <= cover_end,
-    key_cols, with = FALSE
-  ])
+  covered <- days_within(keys, key_cols, group_by, ev$covered,
+                         "cover_start", "cover_end")
   covered[, reported_healthy := TRUE]
 
   ## reports of the contact day whose interval includes that day
   same_day <- merge(
-    symptoms[, c("row_id", group_by, "date", unname(flag_cols)), with = FALSE],
-    usable[first.day <= date & last.day >= date, "row_id", with = FALSE],
+    ev$symptoms[, c("row_id", group_by, "date", unname(flag_cols)),
+                with = FALSE],
+    ev$usable[first.day <= date & last.day >= date, "row_id", with = FALSE],
     by = "row_id"
   )[, lapply(.SD, any_t), by = c(group_by, "date"),
     .SDcols = unname(flag_cols)]
@@ -322,7 +350,23 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
   status <- merge(keys, in_bout, by = key_cols, all.x = TRUE)
   status <- merge(status, unknown, by = key_cols, all.x = TRUE)
   status <- merge(status, same_day, by = key_cols, all.x = TRUE)
-  status <- merge(status, covered, by = key_cols, all.x = TRUE)
+  merge(status, covered, by = key_cols, all.x = TRUE)
+}
+
+## The contact keys whose date lies in one of the participant's spans.
+days_within <- function(keys, key_cols, group_by, spans, start, end) {
+  days <- merge(keys[, key_cols, with = FALSE], spans,
+                by = group_by, allow.cartesian = TRUE)
+  unique(days[contact.date >= get(start) & contact.date <= get(end),
+              key_cols, with = FALSE])
+}
+
+## Classifies each contact day as with symptoms, healthy or unknown.
+classify_contacts <- function(status, healthy_rule, flag_cols) {
+  flag_labels <- list(
+    ili = c("ILI", "no ILI"), ili_fever = c("ILI", "no ILI"),
+    ili_self = c("ILI", "no ILI"), ari = c("ARI", "no ARI")
+  )
   ## days outside follow-up are unknown, never healthy
   status[, in_follow_up := follow_up == "in follow-up"]
   status[is.na(bouted) | !in_follow_up, bouted := FALSE]
@@ -353,10 +397,7 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
       default = NA_character_
     )]
   }
-  keep <- c(key_cols, "follow_up", "current_symptoms",
-            paste0("current_", names(flag_cols)),
-            paste0("bout_", names(flag_cols)))
-  merge(contacts, status[, keep, with = FALSE], by = key_cols, all.x = TRUE)
+  status
 }
 
 ## Flags chronic (as opposed to acute) reports, using the `chronic` rule.
