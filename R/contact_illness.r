@@ -308,8 +308,8 @@ unknown_spans <- function(symptoms, group_by) {
   rbind(unresolved, continuing)
 }
 
-## Spans of days that a later report without symptoms (or a chronic one)
-## covers, limited to `max.gap` days before that report.
+## Spans of days before a later report without symptoms (or a chronic one),
+## limited to `max.gap` days before that report.
 covered_spans <- function(symptoms, group_by, max.gap) {
   symptoms[
     (healthy | is_chronic) & !is.na(previous_date),
