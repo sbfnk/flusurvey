@@ -82,6 +82,9 @@
 ##' physical than conversational contacts in any setting and age group. An
 ##' open conversational answer such as "100+" is never flagged. The counts
 ##' themselves are not changed.
+##'
+##' If the background survey is included, \code{self} records who filled in the
+##' report: "self", "household_member" or "someone_else".
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
