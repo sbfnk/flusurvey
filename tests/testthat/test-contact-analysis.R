@@ -55,7 +55,6 @@ test_that("contact and symptom data keep who filled in the report", {
   expect_true("self" %in% colnames(contacts))
   expect_true("self" %in% colnames(symptoms))
   expect_true(any(symptoms$self != "self", na.rm = TRUE))
-  ## nothing is filtered on it
   symptom_only <- extract_data(
     list(`2013` = simulated_data[["2013"]]), years = 2013L,
     surveys = "symptom",

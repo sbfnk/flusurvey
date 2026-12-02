@@ -26,9 +26,7 @@ dt_back_contacts <- extract_data(
 ## participant and season) and follow-up (first to last report without
 ## symptoms) are applied in contact_illness(), which locates each contact by
 ## contact.date: healthy within follow-up outside bouts, unknown outside it.
-## The background survey adds self (who filled in the report), and no
-## report is dropped for lacking one, so that analyses can adjust for proxy
-## reports, analyse them separately or leave them out.
+## The background survey adds self (who filled in the report).
 dt_symptoms <- extract_data(
   "data/flusurvey_raw_2012_2020.rds",
   years = 2012:2013,
