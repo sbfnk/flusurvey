@@ -377,7 +377,9 @@ test_that("contact analysis cleans invalid dates without dropping reports", {
       is.call(x) && identical(x[[1]], as.name("<-")) &&
         identical(x[[2]], as.name("dt_symptoms"))
     }, logical(1)))]]
-    expect_equal(eval(assignment[[3]][["clean"]]), clean)
+    ## the analysis reads the background survey too, where
+    ## "unsuccessful.join" would drop reports
+    expect_equal(eval(assignment[[3]][["clean"]]), "remove.bad.symptom.dates")
   }
   day <- as.Date("2013-01-17")
   reports <- rbind(
