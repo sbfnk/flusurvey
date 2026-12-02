@@ -913,6 +913,21 @@ options <-
       "3" = "[10,30)_miles",
       "4" = "[30,100]_miles",
       "5" = "(100,)_miles"
+    ),
+    ## Contact questions: the answers 0 to 15 are exact counts, the answers
+    ## above are bands. From 2011-12 each band is stored as its lowest count.
+    contact.bands = c(
+      "16" = "16-24", "25" = "25-49", "50" = "50-99", "100" = "100+"
+    ),
+    ## In 2010-11 the bands are stored as 16 to 19.
+    contact.bands.2010 = c(
+      "16" = "16-24", "17" = "25-49", "18" = "50-99", "19" = "100+"
+    ),
+    ## In 2009-10 the labels are stored, so only the label of the open band
+    ## needs to be matched to the label used from 2010-11.
+    contact.bands.2009 = c(
+      "16-24" = "16-24", "25-49" = "25-49", "50-99" = "50-99",
+      "100 or more" = "100+"
     )
   )
 

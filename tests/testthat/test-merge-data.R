@@ -47,9 +47,9 @@ test_that("merge_data preserves positional contact and age arguments", {
   for (survey in c("background", "contact")) {
     data <- simulated_data[["2013"]][survey]
     expect_equal(
-      merge_data(data, character(), 3, "mean", c(10, 20)),
+      merge_data(data, character(), 3, "lower", c(10, 20)),
       merge_data(data, clean = character(), min.reports = 3,
-                 ranges = "mean", age.breaks = c(10, 20))
+                 bands = "lower", age.breaks = c(10, 20))
     )
   }
 })
@@ -183,7 +183,7 @@ test_that("physical.exceeds.conversational does not flag open conversational ans
   contact[, (counts) := lapply(.SD, as.character), .SDcols = counts]
   contact[, (counts) := "2"]
   contact[1, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100+")]
-  contact[2, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100")]
+  contact[2, c("physical.work.19-44", "conversational.work.19-44") := list("150", "50")]
   result <- merge_data(list(contact = contact), clean = character(0))
   expect_equal(result$physical.exceeds.conversational, c(FALSE, TRUE))
 })
@@ -198,4 +198,105 @@ test_that("merge_data warns when joining contact and symptom surveys", {
   expect_no_warning(
     merge_data(simulated_data[["2013"]][c("background", "contact")])
   )
+})
+
+## One report per answer of the "home, 19-44" question, in the season ending in
+## `season`; every other contact answer is 0.
+band_contacts <- function(answers, season) {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][
+    rep(1, length(answers))
+  ])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, (counts) := lapply(.SD, as.character), .SDcols = counts]
+  contact[, (counts) := "0"]
+  contact[, `:=`(
+    global_id = "a",
+    date = as.Date(paste0(season - 1, "-12-01")) + seq_along(answers) - 1
+  )]
+  contact[, "conversational.home.19-44" := as.character(answers)]
+  contact
+}
+
+## the answers 0 to 15 and one in each band, as stored in each season
+band_codings <- list(
+  "2010" = list(
+    answers = c("7", "16-24", "25-49", "50-99", "100 or more"), season = 2010
+  ),
+  "2011" = list(answers = c("7", "16", "17", "18", "19"), season = 2011),
+  "2012" = list(answers = c("7", "16", "25", "50", "100"), season = 2012),
+  "2014" = list(answers = c("7", "16", "25", "50", "100"), season = 2014)
+)
+
+test_that("bands are resolved by their midpoint, lower edge or a sample in every coding", {
+  for (coding in names(band_codings)) {
+    reports <- band_contacts(
+      band_codings[[coding]]$answers, band_codings[[coding]]$season
+    )
+    total <- function(...) {
+      merge_data(list(contact = reports), clean = character(0), ...)[[
+        "conversational.home.19-44"
+      ]]
+    }
+    expect_equal(total(), c(7L, 20L, 37L, 74L, 150L), info = coding)
+    expect_equal(total(bands = "lower"), c(7L, 16L, 25L, 50L, 100L),
+                 info = coding)
+    expect_equal(total(top.band = 200), c(7L, 20L, 37L, 74L, 200L),
+                 info = coding)
+    for (seed in 1:30) {
+      set.seed(seed)
+      sampled <- total(bands = "sample")
+      expect_equal(sampled[1], 7L, info = coding)
+      expect_true(all(sampled[2:5] >= c(16, 25, 50, 100) &
+                        sampled[2:5] <= c(24, 49, 99, 150)), info = coding)
+    }
+  }
+})
+
+test_that("sampling a band reaches both of its edges", {
+  reports <- band_contacts(rep("16", 400), 2014)
+  set.seed(1)
+  sampled <- merge_data(
+    list(contact = reports), clean = character(0), bands = "sample"
+  )[["conversational.home.19-44"]]
+  expect_equal(range(sampled), c(16L, 24L))
+  reports <- band_contacts(rep("100", 400), 2014)
+  sampled <- merge_data(
+    list(contact = reports), clean = character(0), bands = "sample",
+    top.band = 110
+  )[["conversational.home.19-44"]]
+  expect_equal(range(sampled), c(100L, 110L))
+})
+
+test_that("a stored 16 to 19 is a band in 2010-11 only", {
+  reports <- band_contacts(c("16", "19"), 2012)
+  result <- merge_data(list(contact = reports), clean = character(0))
+  expect_equal(result[["conversational.home.19-44"]], c(20L, 19L))
+})
+
+test_that("merge_data rejects a top.band below the open band", {
+  expect_error(
+    merge_data(simulated_data[["2013"]]["contact"], top.band = 99),
+    "top.band"
+  )
+  expect_error(
+    merge_data(simulated_data[["2013"]]["contact"], bands = "mean"),
+    "should be one of"
+  )
+})
+
+test_that("the flag compares bands by their limits in every coding", {
+  for (coding in names(band_codings)) {
+    reports <- band_contacts(
+      band_codings[[coding]]$answers, band_codings[[coding]]$season
+    )
+    ## physical 20-ish contacts: the lowest band against smaller and larger
+    ## conversational bands
+    reports[, "physical.home.19-44" := reports[["conversational.home.19-44"]]]
+    result <- merge_data(list(contact = reports), clean = character(0))
+    expect_false(any(result$physical.exceeds.conversational), info = coding)
+    reports[, "physical.home.19-44" := reports[["conversational.home.19-44"]][5]]
+    result <- merge_data(list(contact = reports), clean = character(0))
+    expect_equal(result$physical.exceeds.conversational,
+                 rep(c(TRUE, FALSE), c(4, 1)), info = coding)
+  }
 })
