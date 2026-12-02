@@ -73,6 +73,15 @@
 ##' \code{contact.date} is the day the contacts describe (the day before the
 ##' report) and \code{contact.day.of.week} is its day of the week. Use these
 ##' rather than \code{day.of.week} when analysing contacts.
+##'
+##' Contact answers are read as exact counts: a range such as "5-10" is
+##' resolved by \code{ranges}, and any other text is reduced to its digits, so
+##' an open answer such as "100+" becomes 100. The package holds no answer
+##' options for the contact questions, so the totals may be lower bounds where
+##' the questionnaire top-codes. \code{physical.exceeds.conversational} is
+##' \code{TRUE} for reports where physical contacts exceed conversational ones
+##' in any setting and age group, although physical contacts are a subset of
+##' them. The counts are not changed.
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
@@ -580,6 +589,18 @@ clean_contact <- function(dt, ranges) {
     resolve_contact_ranges(dt, column, ranges)
   }
   add_contact_totals(dt, types, contact_columns)
+
+  dt[, physical.exceeds.conversational := FALSE]
+  for (pcol in grep("^physical\\.", contact_columns, value = TRUE)) {
+    ccol <- sub("^physical", "conversational", pcol)
+    if (ccol %in% contact_columns) {
+      dt[
+        !is.na(get(pcol)) & !is.na(get(ccol)) &
+          get(pcol) > get(ccol),
+        physical.exceeds.conversational := TRUE
+      ]
+    }
+  }
 
   ## the survey asks about the previous day, so contacts date from the day
   ## before the report

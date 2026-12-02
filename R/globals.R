@@ -26,6 +26,7 @@ utils::globalVariables(c(
   "birthyear",
   "bout",
   "contact.date",
+  "physical.exceeds.conversational",
   "contact.day.of.week",
   "day",
   "country",

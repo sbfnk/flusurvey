@@ -98,6 +98,15 @@ for Sunday) is that of the report date. If the contact survey is included,
 \code{contact.date} is the day the contacts describe (the day before the
 report) and \code{contact.day.of.week} is its day of the week. Use these
 rather than \code{day.of.week} when analysing contacts.
+
+Contact answers are read as exact counts: a range such as "5-10" is
+resolved by \code{ranges}, and any other text is reduced to its digits, so
+an open answer such as "100+" becomes 100. The package holds no answer
+options for the contact questions, so the totals may be lower bounds where
+the questionnaire top-codes. \code{physical.exceeds.conversational} is
+\code{TRUE} for reports where physical contacts exceed conversational ones
+in any setting and age group, although physical contacts are a subset of
+them. The counts are not changed.
 }
 \description{
 Clean and merge flusurvey data tables
