@@ -10,10 +10,11 @@ merge_data(
     "limit.season", "remove.postcodes", "n.reports", "unsuccessful.join",
     "only.symptoms"),
   min.reports = 3,
-  ranges = "sample",
+  bands = c("midpoint", "lower", "sample"),
   age.breaks = c(18, 44, 64),
   ili.sudden.unknown = NA,
-  max.band.count = Inf
+  max.band.count = Inf,
+  top.band = 150
 )
 }
 \arguments{
@@ -69,9 +70,11 @@ out of \code{clean} for analyses that need these participants.}
 \item{min.reports}{minimum number of symptom reporting days per participant
 (ignored if 'min.reports' is not given as a cleaning option)}
 
-\item{ranges}{what to do if a number of contacts is given as a range: sample
-from the range ("sample"), or apply a function, given as character string
-(e.g., "mean")}
+\item{bands}{how to turn a banded contact answer into a number: the
+midpoint of the band, rounded down ("midpoint"), its lower edge ("lower"),
+or a random count from the band ("sample"). Exact counts are kept. The
+band "100+" counts as \code{top.band} at its midpoint and is sampled from
+100 to \code{top.band}.}
 
 \item{age.breaks}{a vector of the highest age (in whole years) in each age
 group except the last (first age group starts at 0 years of age). The last
@@ -91,6 +94,9 @@ missing. \code{nb.household} is then missing too. The counts include the
 participant. A band ticked as present without a number counts as one
 person. A household with no band ticked gets a missing
 \code{nb.household}.}
+
+\item{top.band}{the value of the band "100+" (see \code{bands}), at least
+100. The default is that of Eames et al. (2012).}
 }
 \value{
 a rolling-joined data table. \code{day.of.week} (1 for Monday to 7
@@ -99,14 +105,18 @@ for Sunday) is that of the report date. If the contact survey is included,
 report) and \code{contact.day.of.week} is its day of the week. Use these
 rather than \code{day.of.week} when analysing contacts.
 
-Contact answers are read as exact counts: a range such as "5-10" is
-resolved by \code{ranges}. Any other text is reduced to its digits, so an
-open answer such as "100+" becomes 100. Totals can therefore be lower
-bounds where the questionnaire top-codes.
+Contact totals are built from banded answers. The contact questions accept
+0 to 15 contacts as exact counts, then the bands 16-24, 25-49, 50-99 and
+100+. From 2011-12 each band is stored as its lowest count (16, 25, 50,
+100), in 2010-11 as 16 to 19 and in 2009-10 as its label, by season of the
+report date. Totals are approximate wherever a band was chosen. The codes
+are in \code{options$contact.bands} and \code{options$contact.bands.2010}.
+The 2009-10 labels are read as written, and ranges such as "5-10" are
+also treated as bands.
 \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
-physical than conversational contacts in any setting and age group. An
-open conversational answer such as "100+" is never flagged. The counts
-themselves are not changed.
+physical than conversational contacts in any setting and age group, judged
+by the limits of the bands. An open conversational band is never flagged.
+The counts themselves are not changed.
 
 If the background survey is included, \code{self} records who filled in the
 report: "self", "household_member" or "someone_else".
