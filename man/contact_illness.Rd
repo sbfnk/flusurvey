@@ -155,7 +155,7 @@ the symptoms of those days are not known, but the participant is known to
 be ill. Several reports on a day are combined: positive if any is
 positive, otherwise missing if any is unknown. Outside bouts, within
 follow-up and where status is not unknown, both are negative. The four
-definitions (symptom-based ILI, with fever, self-assessed ILI and ARI) stay
+definitions (symptom-based ILI, with fever, self-assessed ILI and \code{resp}) stay
 separate.
 
 Read the symptom data with a \code{clean} argument in
