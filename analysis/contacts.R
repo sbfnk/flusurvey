@@ -33,7 +33,13 @@ dt_symptoms <- extract_data(
   clean = c("unsuccessful.join", "remove.bad.symptom.dates")
 )
 
-contacts <- contact_illness(dt_back_contacts, dt_symptoms)
+## healthy = "follow-up" counts every day within follow-up outside a bout as
+## healthy. healthy = "report" is the stricter alternative: it only turns some
+## of those days unknown (those no later report without symptoms covers), and
+## never changes ill days.
+contacts <- contact_illness(
+  dt_back_contacts, dt_symptoms, healthy = "follow-up"
+)
 
 saveRDS(contacts, here("outputs", "contacts.rds"))
 

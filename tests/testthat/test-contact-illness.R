@@ -560,3 +560,27 @@ test_that("neither healthy rule calls a still-ill day without onset healthy", {
     expect_equal(res$current_symptoms[2:3], c(NA_character_, "symptoms"))
   }
 })
+
+test_that("the report rule only turns healthy contact days unknown", {
+  contacts <- extract_data(
+    simulated_data, years = 2013:2014, surveys = c("background", "contact")
+  )
+  symptoms <- extract_data(
+    simulated_data, years = 2013:2014, surveys = "symptom",
+    clean = c("unsuccessful.join", "remove.bad.symptom.dates")
+  )
+  follow_up <- contact_illness(contacts, symptoms, healthy = "follow-up")
+  report <- contact_illness(contacts, symptoms, healthy = "report")
+  expect_equal(nrow(report), nrow(follow_up))
+  expect_equal(
+    sum(follow_up$current_symptoms == "symptoms", na.rm = TRUE),
+    sum(report$current_symptoms == "symptoms", na.rm = TRUE)
+  )
+  changed <- !is.na(follow_up$current_symptoms) &
+    is.na(report$current_symptoms)
+  expect_gt(sum(changed), 0)
+  expect_true(all(follow_up$current_symptoms[changed] == "no symptoms"))
+  expect_equal(
+    follow_up$current_symptoms[!changed], report$current_symptoms[!changed]
+  )
+})
