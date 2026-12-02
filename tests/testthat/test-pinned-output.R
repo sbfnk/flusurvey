@@ -7,11 +7,11 @@ test_that("merge_data with default cleaning gives the pinned table", {
   expect_identical(
     fingerprint(dt),
     list(
-      dim = c(2403L, 245L), key = c("date", "global_id"),
+      dim = c(2403L, 246L), key = c("date", "global_id"),
       classes = c(character = 4L, Date = 8L, factor = 163L, integer = 64L,
-                  logical = 1L, numeric = 5L),
+                  logical = 2L, numeric = 5L),
       missing = 137328, numeric_total = 5653741, factor_levels = 472L,
-      factor_codes = 383188, names_checksum = 941887735
+      factor_codes = 383188, names_checksum = 956030586
     )
   )
 })
@@ -24,11 +24,11 @@ test_that("merge_data with only the first reports removed gives the pinned table
   expect_identical(
     fingerprint(dt),
     list(
-      dim = c(2559L, 246L), key = c("date", "global_id"),
+      dim = c(2559L, 247L), key = c("date", "global_id"),
       classes = c(character = 6L, Date = 8L, factor = 163L, integer = 64L,
-                  numeric = 5L),
-      missing = 149622, numeric_total = 6017633, factor_levels = 472L,
-      factor_codes = 405368, names_checksum = 940749042
+                  logical = 1L, numeric = 5L),
+      missing = 149628, numeric_total = 6017633, factor_levels = 472L,
+      factor_codes = 405368, names_checksum = 954887555
     )
   )
 })
@@ -42,11 +42,11 @@ test_that("merge_data with a function for ranges gives the pinned table", {
   expect_identical(
     fingerprint(dt),
     list(
-      dim = c(2871L, 246L), key = c("date", "global_id"),
+      dim = c(2871L, 247L), key = c("date", "global_id"),
       classes = c(character = 6L, Date = 8L, factor = 158L, integer = 69L,
-                  numeric = 5L),
-      missing = 170338, numeric_total = 6735658, factor_levels = 462L,
-      factor_codes = 434859, names_checksum = 948456787
+                  logical = 1L, numeric = 5L),
+      missing = 170358, numeric_total = 6735658, factor_levels = 462L,
+      factor_codes = 434859, names_checksum = 962650278
     )
   )
 })
@@ -57,11 +57,11 @@ test_that("extract_data gives the pinned table for both seasons", {
   expect_identical(
     fingerprint(dt),
     list(
-      dim = c(4827L, 255L), key = "global_id",
+      dim = c(4827L, 256L), key = "global_id",
       classes = c(character = 8L, Date = 8L, factor = 166L, integer = 67L,
-                  logical = 1L, numeric = 5L),
+                  logical = 2L, numeric = 5L),
       missing = 316601, numeric_total = 2076486, factor_levels = 478L,
-      factor_codes = 752575, names_checksum = 1011334966
+      factor_codes = 752575, names_checksum = 1025971161
     )
   )
 })
@@ -182,8 +182,8 @@ test_that("bouts_of_illness handles missing values in no.symptoms", {
   set.seed(1)
   dt <- expect_contact_warning(extract_data(simulated_data, years = 2013:2014))
   invisible(capture.output(complete <- bouts_of_illness(data.table::copy(dt))))
-  expect_identical(dim(complete), c(415L, 262L))
+  expect_identical(dim(complete), c(415L, 263L))
   dt[sample(.N, 300), no.symptoms := NA]
   invisible(capture.output(res <- bouts_of_illness(dt)))
-  expect_identical(dim(res), c(401L, 262L))
+  expect_identical(dim(res), c(401L, 263L))
 })

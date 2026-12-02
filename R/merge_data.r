@@ -72,9 +72,19 @@
 ##' for Sunday) is that of the report date. If the contact survey is included,
 ##' \code{contact.date} is the day the contacts describe (the day before the
 ##' report) and \code{contact.day.of.week} is its day of the week. Use these
-##' rather than \code{day.of.week} when analysing contacts. If the background
-##' survey is included, \code{self} records who filled in the report: "self",
-##' "household_member" or "someone_else".
+##' rather than \code{day.of.week} when analysing contacts.
+##'
+##' Contact answers are read as exact counts: a range such as "5-10" is
+##' resolved by \code{ranges}. Any other text is reduced to its digits, so an
+##' open answer such as "100+" becomes 100. Totals can therefore be lower
+##' bounds where the questionnaire top-codes.
+##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
+##' physical than conversational contacts in any setting and age group. An
+##' open conversational answer such as "100+" is never flagged. The counts
+##' themselves are not changed.
+##'
+##' If the background survey is included, \code{self} records who filled in the
+##' report: "self", "household_member" or "someone_else".
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
@@ -578,6 +588,21 @@ clean_contact <- function(dt, ranges) {
       value = TRUE, colnames(dt)
     )
 
+  ## Compare the raw answers before any range is resolved. Flag a report only
+  ## if the smallest possible physical count exceeds the largest possible
+  ## conversational count.
+  dt[, physical.exceeds.conversational := FALSE]
+  for (pcol in grep("^physical\\.", contact_columns, value = TRUE)) {
+    ccol <- sub("^physical", "conversational", pcol)
+    if (ccol %in% contact_columns) {
+      physical_min <- contact_bound(dt[[pcol]], "-.*$")
+      cmax <- contact_bound(dt[[ccol]], "^.*-")
+      ## an open answer such as "100+" has no upper bound
+      cmax[grepl("\\+\\s*$", as.character(dt[[ccol]]))] <- NA_integer_
+      dt[which(physical_min > cmax), physical.exceeds.conversational := TRUE]
+    }
+  }
+
   for (column in contact_columns) {
     resolve_contact_ranges(dt, column, ranges)
   }
@@ -588,6 +613,13 @@ clean_contact <- function(dt, ranges) {
   dt[, contact.date := date - 1]
   dt[, contact.day.of.week := (wday(contact.date) - 2) %% 7 + 1]
   dt
+}
+
+## Digits of a raw contact answer once `drop` is removed; NA if none remain.
+contact_bound <- function(x, drop) {
+  x <- as.character(x)
+  x[x == "NULL"] <- NA_character_
+  as.integer(gsub("[^0-9]", "", sub(drop, "", x)))
 }
 
 ## Turns the answers of one contact column into integers; a range such as
