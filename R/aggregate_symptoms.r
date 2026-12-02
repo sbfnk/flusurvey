@@ -43,14 +43,14 @@ onset_status <- function(dt) {
 ##' and weakness stand in for malaise.
 ##' \code{fever.symptoms} is any fever column. \code{general.symptoms} is
 ##' \code{fever.symptoms} or \code{systemic.symptoms}. \code{resp.symptoms} is
-##' any of sore throat, cough or shortness of breath; runny nose is not
-##' counted, so it is narrower than a general acute respiratory infection
+##' any of sore throat, cough or shortness of breath. Runny nose is not
+##' counted, which makes it narrower than a general acute respiratory infection
 ##' definition.
 ##' \code{ili.symptoms} needs \code{general.symptoms} and \code{resp.symptoms}.
 ##' \code{suddenly} comes from the symptom onset question and from the fever
 ##' onset questions: a sudden fever onset counts as sudden even where the
 ##' symptom onset question was answered "no". \code{ili} needs
-##' \code{ili.symptoms} and \code{suddenly}, and \code{ili.fever} also needs
+##' \code{ili.symptoms} and \code{suddenly}. \code{ili.fever} also needs
 ##' \code{fever.symptoms}.
 ##'
 ##' @param symptoms a data table of symptom reports
