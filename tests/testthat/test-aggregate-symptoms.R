@@ -92,3 +92,15 @@ test_that("merge_data and extract_data pass on ili.sudden.unknown", {
     as_not$ili[as_not$onset %in% c("dont_know", "not.answered")] == "f"
   ))
 })
+
+test_that("ari.symptoms counts runny nose, resp.symptoms does not", {
+  symptoms <- data.table::data.table(
+    symptoms.suddenly = "yes", fever = "t", tired = "f", headache = "f",
+    cough = c("f", "f", "t"), sore.throat = "f", shortness.breath = "f",
+    blocked.runny.nose = c("t", "f", "f")
+  )
+  res <- aggregate_symptoms(symptoms)
+  expect_equal(res$resp.symptoms, c("f", "f", "t"))
+  expect_equal(res$ari.symptoms, c("t", "f", "t"))
+  expect_equal(res$ili, c("f", "f", "t"))
+})

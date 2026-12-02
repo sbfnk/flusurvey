@@ -25,8 +25,8 @@ symptom reports have one}
 \code{no.symptoms}, \code{symptoms.start.date}, \code{symptoms.end.date}
 and \code{symptoms.end.option}. The columns \code{ili} (symptom-based
 ILI), \code{ili.fever} (symptom-based ILI with fever), \code{ili.self}
-(self-assessed ILI) and \code{resp.symptoms} (sore throat, cough or
-shortness of breath) are used where present;
+(self-assessed ILI) and \code{ari.symptoms} (sore throat, cough,
+shortness of breath or runny nose) are used where present;
 a missing column gives missing flags. The column \code{same} (the answer to
 whether the symptoms are the same as in the previous report) is used where
 present, and the symptom columns that \code{\link{aggregate_symptoms}}
@@ -70,8 +70,9 @@ above), \code{current_symptoms}
 ("symptoms" or "no symptoms"), and a daily column \code{current_*} and a
 bout column \code{bout_*} for each of \code{ili} (symptom-based),
 \code{ili_fever} (symptom-based with fever), \code{ili_self}
-(self-assessed), all "ILI" or "no ILI", and \code{resp}
-("resp" or "no resp": any of sore throat, cough or shortness of breath).
+(self-assessed), all "ILI" or "no ILI", and \code{ari}
+("ARI" or "no ARI": any of sore throat, cough, shortness of breath or
+runny nose).
 Each is missing where the information is lacking
 }
 \description{
@@ -155,8 +156,8 @@ the symptoms of those days are not known, but the participant is known to
 be ill. Several reports on a day are combined: positive if any is
 positive, otherwise missing if any is unknown. Outside bouts, within
 follow-up and where status is not unknown, both are negative. The four
-definitions (symptom-based ILI, with fever, self-assessed ILI and \code{resp})
-stay separate.
+definitions (symptom-based ILI, ILI with fever, self-assessed ILI and
+ARI) are kept separate.
 
 Read the symptom data with a \code{clean} argument in
 \code{\link{extract_data}} that cannot drop symptom reports, as the default

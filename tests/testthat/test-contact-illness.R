@@ -6,7 +6,7 @@ report <- function(id, date, ill = TRUE, start = NA, end = NA,
     no.symptoms = if (ill) "f" else "t",
     symptoms.start.date = as.Date(start), symptoms.end.date = as.Date(end),
     symptoms.end.option = option, ili = ili, ili.fever = ili.fever,
-    ili.self = ili.self, resp.symptoms = ari
+    ili.self = ili.self, ari.symptoms = ari
   )
   if (!is.null(season)) res[, season := season]
   res
@@ -48,11 +48,11 @@ test_that("contact illness keeps the four case definitions separate", {
   expect_equal(res$current_ili, c("ILI", "ILI", "no ILI", "no ILI"))
   expect_equal(res$current_ili_fever, c("no ILI", "ILI", "no ILI", "no ILI"))
   expect_equal(res$current_ili_self, c("no ILI", "no ILI", "ILI", "no ILI"))
-  expect_equal(res$current_resp, c("no resp", "resp", "resp", "resp"))
+  expect_equal(res$current_ari, c("no ARI", "ARI", "ARI", "ARI"))
   expect_equal(res$bout_ili, c("ILI", "ILI", "no ILI", "no ILI"))
   expect_equal(res$bout_ili_fever, c("no ILI", "ILI", "no ILI", "no ILI"))
   expect_equal(res$bout_ili_self, c("no ILI", "no ILI", "ILI", "no ILI"))
-  expect_equal(res$bout_resp, c("no resp", "resp", "resp", "resp"))
+  expect_equal(res$bout_ari, c("no ARI", "ARI", "ARI", "ARI"))
 })
 
 test_that("healthy days in follow-up need no report on that day", {
@@ -66,8 +66,8 @@ test_that("healthy days in follow-up need no report on that day", {
                 "bout_ili", "bout_ili_fever", "bout_ili_self")) {
     expect_equal(res[[col]], rep("no ILI", 4))
   }
-  expect_equal(res$current_resp, rep("no resp", 4))
-  expect_equal(res$bout_resp, rep("no resp", 4))
+  expect_equal(res$current_ari, rep("no ARI", 4))
+  expect_equal(res$bout_ari, rep("no ARI", 4))
 })
 
 test_that("a contact day between symptom reports lies in the bout", {
@@ -125,7 +125,7 @@ test_that("contacts outside follow-up are unknown, never healthy", {
   expect_equal(res$current_symptoms,
                c(NA, NA, "no symptoms", "no symptoms", NA, NA))
   expect_true(all(is.na(res$bout_ili[c(1, 2, 5, 6)])))
-  expect_true(all(is.na(res$current_resp[c(1, 2, 5, 6)])))
+  expect_true(all(is.na(res$current_ari[c(1, 2, 5, 6)])))
   expect_equal(res$bout_ili[c(3, 4)], c("no ILI", "no ILI"))
 })
 
@@ -305,7 +305,7 @@ test_that("same-day reports combine independently of row order", {
                               symptoms[nrow(symptoms):1])
   expect_equal(forward, backward)
   expect_equal(forward$current_ili, c("ILI", NA, "no ILI"))
-  expect_equal(forward$current_resp, c("resp", "no resp", "no resp"))
+  expect_equal(forward$current_ari, c("ARI", "no ARI", "no ARI"))
 })
 
 test_that("contact_illness does not match missing participant IDs or dates", {
@@ -343,7 +343,7 @@ test_that("extraction preserves same-day symptom reports for contact illness", {
   res <- contact_illness(contact("a", day), symptoms, min.reports = 1)
   expect_equal(res$current_symptoms, "symptoms")
   expect_equal(res$current_ili_self, "ILI")
-  expect_equal(res$current_resp, "resp")
+  expect_equal(res$current_ari, "ARI")
 })
 
 test_that("contact_illness uses symptom reports that cleaning removes", {

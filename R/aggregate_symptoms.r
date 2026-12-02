@@ -43,15 +43,21 @@ onset_status <- function(dt) {
 ##' and weakness stand in for malaise.
 ##' \code{fever.symptoms} is any fever column. \code{general.symptoms} is
 ##' \code{fever.symptoms} or \code{systemic.symptoms}. \code{resp.symptoms} is
-##' any of sore throat, cough or shortness of breath. Runny nose is not
-##' counted, which makes it narrower than a general acute respiratory infection
-##' definition.
+##' any of sore throat, cough or shortness of breath, the respiratory criterion
+##' of the ILI definition. \code{ari.symptoms} is any of those or runny nose.
+##' It follows the respiratory criterion of the acute respiratory infection
+##' definition of the same decision, but it does not require sudden onset, and
+##' the survey has no clinician's judgement that an infection is the cause.
 ##' \code{ili.symptoms} needs \code{general.symptoms} and \code{resp.symptoms}.
 ##' \code{suddenly} comes from the symptom onset question and from the fever
 ##' onset questions: a sudden fever onset counts as sudden even where the
 ##' symptom onset question was answered "no". \code{ili} needs
 ##' \code{ili.symptoms} and \code{suddenly}. \code{ili.fever} also needs
 ##' \code{fever.symptoms}.
+##'
+##' @references European Commission (2018). Commission Implementing Decision
+##'   (EU) 2018/945, section 3.20 (influenza).
+##'   \url{https://eur-lex.europa.eu/eli/dec_impl/2018/945/oj}
 ##'
 ##' @param symptoms a data table of symptom reports
 ##' @param ili.sudden.unknown how to interpret reports where onset is unknown
@@ -90,6 +96,10 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
     c("sore.throat", "cough", "shortness.breath"),
     colnames(dt)
   )
+  ari.symptoms <- intersect(
+    c("sore.throat", "cough", "shortness.breath", "blocked.runny.nose"),
+    colnames(dt)
+  )
   gi.symptoms <- intersect(c("vomiting", "diarrhoea"), colnames(dt))
 
   has_ili_columns <- length(c(fever.symptoms, systemic.symptoms)) > 0 &&
@@ -104,9 +114,13 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
     dt[, resp.symptoms := apply(dt, 1, function(x) {
       any(x[resp.symptoms] %in% c(1, "t"))
     })]
+    dt[, ari.symptoms := apply(dt, 1, function(x) {
+      any(x[ari.symptoms] %in% c(1, "t"))
+    })]
     dt[, fever.symptoms := ifelse(fever.symptoms, "t", "f")]
     dt[, systemic.symptoms := ifelse(systemic.symptoms, "t", "f")]
     dt[, resp.symptoms := ifelse(resp.symptoms, "t", "f")]
+    dt[, ari.symptoms := ifelse(ari.symptoms, "t", "f")]
     dt[, general.symptoms := fever.symptoms == "t" | systemic.symptoms == "t"]
     dt[, general.symptoms := ifelse(general.symptoms, "t", "f")]
     dt[, ili.symptoms := general.symptoms == "t" & resp.symptoms == "t"]
