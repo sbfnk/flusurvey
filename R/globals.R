@@ -101,6 +101,7 @@ utils::globalVariables(c(
   "reported_healthy",
   "regions",
   "resp.symptoms",
+  "ari.symptoms",
   "same",
   "season",
   "suddenly",
