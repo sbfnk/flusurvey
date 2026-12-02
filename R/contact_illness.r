@@ -79,8 +79,8 @@
 ##' be ill. Several reports on a day are combined: positive if any is
 ##' positive, otherwise missing if any is unknown. Outside bouts, within
 ##' follow-up and where status is not unknown, both are negative. The four
-##' definitions (symptom-based ILI, with fever, self-assessed ILI and `resp`) stay
-##' separate.
+##' definitions (symptom-based ILI, with fever, self-assessed ILI and `resp`)
+##' stay separate.
 ##'
 ##' Read the symptom data with a \code{clean} argument in
 ##' \code{\link{extract_data}} that cannot drop symptom reports, as the default
