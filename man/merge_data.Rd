@@ -72,10 +72,9 @@ out of \code{clean} for analyses that need these participants.}
 
 \item{bands}{how to turn a banded contact answer into a number: the
 midpoint of the band, rounded down ("midpoint"), its lower edge ("lower"),
-or a count drawn at random from the band ("sample"). Exact counts are kept
-as they are. The open band "100+" counts as \code{top.band} at its
-midpoint, as 100 at its lower edge, and is sampled from 100 to
-\code{top.band}.}
+or a random count from the band ("sample"). Exact counts are kept. The
+band "100+" counts as \code{top.band} at its midpoint and is sampled from
+100 to \code{top.band}.}
 
 \item{age.breaks}{a vector of the highest age (in whole years) in each age
 group except the last (first age group starts at 0 years of age). The last
@@ -96,9 +95,8 @@ participant. A band ticked as present without a number counts as one
 person. A household with no band ticked gets a missing
 \code{nb.household}.}
 
-\item{top.band}{the number that stands for the open band "100+" (see
-\code{bands}), at least 100. The default is the value used by Eames et al.
-(2012, PLoS Comput Biol 8:e1002425).}
+\item{top.band}{the value of the band "100+" (see \code{bands}), at least
+100. The default is that of Eames et al. (2012).}
 }
 \value{
 a rolling-joined data table. \code{day.of.week} (1 for Monday to 7
@@ -109,20 +107,17 @@ rather than \code{day.of.week} when analysing contacts.
 
 Contact totals are built from banded answers. The contact questions accept
 0 to 15 contacts as exact counts, then the bands 16-24, 25-49, 50-99 and
-100+, the last of which has no upper limit. From the 2011-12 season each
-band is stored as its lowest count (16, 25, 50, 100), in 2010-11 as 16 to
-19 and in 2009-10 as its label. The season is taken from the report date
-and the bands are converted as set by \code{bands} and \code{top.band}.
-The totals are therefore approximate wherever a band was chosen, and
-\code{"lower"} gives lower bounds. The recorded codes are in
+100+. From 2011-12 each band is stored as its lowest count (16, 25, 50,
+100), in 2010-11 as 16 to 19 and in 2009-10 as its label, by season of the
+report date. Totals are approximate wherever a band was chosen. The codes
+are in
 \code{options$contact.bands}, \code{options$contact.bands.2010} and
 \code{options$contact.bands.2009}. Ranges written as "5-10" are treated as
 bands too.
 \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
 physical than conversational contacts in any setting and age group, judged
-by the limits of the bands, so it does not depend on \code{bands} or the
-seed. An open conversational band is never flagged. The counts themselves
-are not changed.
+by the limits of the bands. An open conversational band is never flagged.
+The counts themselves are not changed.
 
 If the background survey is included, \code{self} records who filled in the
 report: "self", "household_member" or "someone_else".
