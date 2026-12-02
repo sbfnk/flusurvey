@@ -583,28 +583,36 @@ clean_contact <- function(dt, ranges) {
       value = TRUE, colnames(dt)
     )
 
-  for (column in contact_columns) {
-    resolve_contact_ranges(dt, column, ranges)
-  }
-  add_contact_totals(dt, types, contact_columns)
-
+  ## compared on the raw answers, before any range is resolved: flagged only
+  ## when the smallest possible physical count exceeds the largest possible
+  ## conversational count
   dt[, physical.exceeds.conversational := FALSE]
   for (pcol in grep("^physical\\.", contact_columns, value = TRUE)) {
     ccol <- sub("^physical", "conversational", pcol)
     if (ccol %in% contact_columns) {
-      dt[
-        !is.na(get(pcol)) & !is.na(get(ccol)) &
-          get(pcol) > get(ccol),
-        physical.exceeds.conversational := TRUE
-      ]
+      pmin <- contact_bound(dt[[pcol]], "-.*$")
+      cmax <- contact_bound(dt[[ccol]], "^.*-")
+      dt[which(pmin > cmax), physical.exceeds.conversational := TRUE]
     }
   }
+
+  for (column in contact_columns) {
+    resolve_contact_ranges(dt, column, ranges)
+  }
+  add_contact_totals(dt, types, contact_columns)
 
   ## the survey asks about the previous day, so contacts date from the day
   ## before the report
   dt[, contact.date := date - 1]
   dt[, contact.day.of.week := (wday(contact.date) - 2) %% 7 + 1]
   dt
+}
+
+## Digits of a raw contact answer once `drop` is removed; NA if none remain.
+contact_bound <- function(x, drop) {
+  x <- as.character(x)
+  x[x == "NULL"] <- NA_character_
+  as.integer(gsub("[^0-9]", "", sub(drop, "", x)))
 }
 
 ## Turns the answers of one contact column into integers; a range such as
