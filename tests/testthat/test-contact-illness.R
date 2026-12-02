@@ -369,7 +369,7 @@ test_that("contact_illness uses symptom reports that cleaning removes", {
 })
 
 test_that("contact analysis cleans invalid dates without dropping reports", {
-  clean <- c("unsuccessful.join", "remove.bad.symptom.dates")
+  clean <- "remove.bad.symptom.dates"
   analysis_path <- test_path("..", "..", "analysis", "contacts.R")
   if (file.exists(analysis_path)) {
     expressions <- parse(analysis_path)
@@ -377,7 +377,7 @@ test_that("contact analysis cleans invalid dates without dropping reports", {
       is.call(x) && identical(x[[1]], as.name("<-")) &&
         identical(x[[2]], as.name("dt_symptoms"))
     }, logical(1)))]]
-    expect_equal(eval(assignment[[3]][["clean"]]), "remove.bad.symptom.dates")
+    expect_equal(eval(assignment[[3]][["clean"]]), clean)
   }
   day <- as.Date("2013-01-17")
   reports <- rbind(
