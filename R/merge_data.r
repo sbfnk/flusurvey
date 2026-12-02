@@ -80,8 +80,8 @@
 ##' bounds where the questionnaire top-codes.
 ##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
 ##' physical than conversational contacts in any setting and age group. An
-##' open conversational answer such as "100+" is never flagged. The counts are
-##' unchanged.
+##' open conversational answer such as "100+" is never flagged. The counts
+##' themselves are not changed.
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
