@@ -109,7 +109,7 @@ test_that("adjacent illnesses keep their own case definitions", {
   data.table::setkey(res, contact.date)
   expect_equal(res$current_symptoms, c("symptoms", "symptoms"))
   expect_equal(res$bout_ili, c("ILI", "no ILI"))
-  expect_equal(res$bout_ari, c("ARI", "ARI"))
+  expect_equal(res$bout_resp, c("resp", "resp"))
   expect_equal(res$bout_ili_fever, c("ILI", "no ILI"))
 })
 

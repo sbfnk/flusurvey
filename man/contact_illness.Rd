@@ -25,7 +25,8 @@ symptom reports have one}
 \code{no.symptoms}, \code{symptoms.start.date}, \code{symptoms.end.date}
 and \code{symptoms.end.option}. The columns \code{ili} (symptom-based
 ILI), \code{ili.fever} (symptom-based ILI with fever), \code{ili.self}
-(self-assessed ILI) and \code{resp.symptoms} (ARI) are used where present;
+(self-assessed ILI) and \code{resp.symptoms} (sore throat, cough or
+shortness of breath) are used where present;
 a missing column gives missing flags. The column \code{same} (the answer to
 whether the symptoms are the same as in the previous report) is used where
 present, and the symptom columns that \code{\link{aggregate_symptoms}}
@@ -69,8 +70,10 @@ above), \code{current_symptoms}
 ("symptoms" or "no symptoms"), and a daily column \code{current_*} and a
 bout column \code{bout_*} for each of \code{ili} (symptom-based),
 \code{ili_fever} (symptom-based with fever), \code{ili_self}
-(self-assessed), all "ILI" or "no ILI", and \code{ari} ("ARI" or
-"no ARI"). Each is missing where the information is lacking
+(self-assessed), all "ILI" or "no ILI", and \code{resp}
+("resp" or "no resp": any of sore throat, cough or shortness of breath,
+without runny nose, so narrower than the usual definition of acute
+respiratory infection). Each is missing where the information is lacking
 }
 \description{
 Classifies the day described by each contact report (\code{contact.date},

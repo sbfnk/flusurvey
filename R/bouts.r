@@ -351,7 +351,7 @@ reconstruct_bouts <- function(x, precedence = "dates", chronic = "none",
 ##' the onset if any report records it as sudden) and the definitions applied
 ##' to the result. The classification belongs to the bout and does not say
 ##' that the symptoms were present together on a day. The definitions are
-##' \code{ili}, \code{ili.fever}, \code{ili.self}, \code{resp.symptoms} (ARI)
+##' \code{ili}, \code{ili.fever}, \code{ili.self}, \code{resp.symptoms}
 ##' and the others of \code{\link{aggregate_symptoms}} that are in the data;
 ##' \code{onset.conflict} records conflicting explicit onset answers;
 ##' \code{onset} keeps the highest-precedence onset answer ("sudden",
