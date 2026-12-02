@@ -79,8 +79,9 @@
 ##' open answer such as "100+" becomes 100. Totals can therefore be lower
 ##' bounds where the questionnaire top-codes.
 ##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
-##' physical than conversational contacts in any setting and age group. The
-##' counts are unchanged.
+##' physical than conversational contacts in any setting and age group. An
+##' open conversational answer such as "100+" is never flagged. The counts are
+##' unchanged.
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
@@ -593,6 +594,8 @@ clean_contact <- function(dt, ranges) {
     if (ccol %in% contact_columns) {
       physical_min <- contact_bound(dt[[pcol]], "-.*$")
       cmax <- contact_bound(dt[[ccol]], "^.*-")
+      ## an open answer such as "100+" has no upper bound
+      cmax[grepl("\\+\\s*$", as.character(dt[[ccol]]))] <- NA_integer_
       dt[which(physical_min > cmax), physical.exceeds.conversational := TRUE]
     }
   }

@@ -176,6 +176,18 @@ test_that("physical.exceeds.conversational ignores sampled range answers", {
   }
 })
 
+test_that("physical.exceeds.conversational does not flag open conversational answers", {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][1:2])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, `:=`(global_id = "a", date = as.Date("2013-11-01") + 0:1)]
+  contact[, (counts) := lapply(.SD, as.character), .SDcols = counts]
+  contact[, (counts) := "2"]
+  contact[1, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100+")]
+  contact[2, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100")]
+  result <- merge_data(list(contact = contact), clean = character(0))
+  expect_equal(result$physical.exceeds.conversational, c(FALSE, TRUE))
+})
+
 test_that("merge_data warns when joining contact and symptom surveys", {
   expect_warning(
     merge_data(simulated_data[["2013"]]), "contact_illness"

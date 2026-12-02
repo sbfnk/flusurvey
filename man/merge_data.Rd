@@ -104,8 +104,9 @@ resolved by \code{ranges}. Any other text is reduced to its digits, so an
 open answer such as "100+" becomes 100. Totals can therefore be lower
 bounds where the questionnaire top-codes.
 \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
-physical than conversational contacts in any setting and age group. The
-counts are unchanged.
+physical than conversational contacts in any setting and age group. An
+open conversational answer such as "100+" is never flagged. The counts are
+unchanged.
 }
 \description{
 Clean and merge flusurvey data tables
