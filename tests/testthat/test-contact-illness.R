@@ -369,7 +369,7 @@ test_that("contact_illness uses symptom reports that cleaning removes", {
 })
 
 test_that("contact analysis cleans invalid dates without dropping reports", {
-  clean <- c("unsuccessful.join", "remove.bad.symptom.dates")
+  clean <- "remove.bad.symptom.dates"
   analysis_path <- test_path("..", "..", "analysis", "contacts.R")
   if (file.exists(analysis_path)) {
     expressions <- parse(analysis_path)
