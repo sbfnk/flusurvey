@@ -77,9 +77,10 @@
 ##' Contact answers are read as exact counts: a range such as "5-10" is
 ##' resolved by \code{ranges}. Any other text is reduced to its digits, so an
 ##' open answer such as "100+" becomes 100. Totals can therefore be lower
-##' bounds where the questionnaire top-codes. \code{physical.exceeds.conversational}
-##' is \code{TRUE} for reports with more physical than conversational contacts
-##' in any setting and age group. The counts are unchanged.
+##' bounds where the questionnaire top-codes.
+##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
+##' physical than conversational contacts in any setting and age group. The
+##' counts are unchanged.
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])
@@ -590,9 +591,9 @@ clean_contact <- function(dt, ranges) {
   for (pcol in grep("^physical\\.", contact_columns, value = TRUE)) {
     ccol <- sub("^physical", "conversational", pcol)
     if (ccol %in% contact_columns) {
-      pmin <- contact_bound(dt[[pcol]], "-.*$")
+      physical_min <- contact_bound(dt[[pcol]], "-.*$")
       cmax <- contact_bound(dt[[ccol]], "^.*-")
-      dt[which(pmin > cmax), physical.exceeds.conversational := TRUE]
+      dt[which(physical_min > cmax), physical.exceeds.conversational := TRUE]
     }
   }
 

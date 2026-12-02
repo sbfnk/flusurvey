@@ -100,11 +100,12 @@ report) and \code{contact.day.of.week} is its day of the week. Use these
 rather than \code{day.of.week} when analysing contacts.
 
 Contact answers are read as exact counts: a range such as "5-10" is
-resolved by \code{ranges}, and any other text is reduced to its digits, so
-an open answer such as "100+" becomes 100. Totals may therefore be lower
-bounds where the questionnaire top-codes. \code{physical.exceeds.conversational}
-is \code{TRUE} for reports where physical contacts exceed conversational
-ones in any setting and age group. The counts are not changed.
+resolved by \code{ranges}. Any other text is reduced to its digits, so an
+open answer such as "100+" becomes 100. Totals can therefore be lower
+bounds where the questionnaire top-codes.
+\code{physical.exceeds.conversational} is \code{TRUE} for reports with more
+physical than conversational contacts in any setting and age group. The
+counts are unchanged.
 }
 \description{
 Clean and merge flusurvey data tables
