@@ -71,9 +71,8 @@ above), \code{current_symptoms}
 bout column \code{bout_*} for each of \code{ili} (symptom-based),
 \code{ili_fever} (symptom-based with fever), \code{ili_self}
 (self-assessed), all "ILI" or "no ILI", and \code{resp}
-("resp" or "no resp": any of sore throat, cough or shortness of breath,
-without runny nose, so narrower than the usual definition of acute
-respiratory infection). Each is missing where the information is lacking
+("resp" or "no resp": any of sore throat, cough or shortness of breath).
+Each is missing where the information is lacking
 }
 \description{
 Classifies the day described by each contact report (\code{contact.date},
