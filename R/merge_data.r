@@ -126,10 +126,7 @@ merge_data <- function(
   top.band = 150
 ) {
   bands <- match.arg(bands)
-  if (!is.numeric(top.band) || length(top.band) != 1 || is.na(top.band) ||
-        top.band < 100) {
-    stop("'top.band' must be a single number of at least 100.", call. = FALSE)
-  }
+  check_top_band(top.band)
   survey_order <- c("background", "contact", "symptom")
   if (!all(names(data) %in% survey_order)) {
     stop(
@@ -635,6 +632,13 @@ clean_contact <- function(dt, bands, top.band) {
   dt
 }
 
+check_top_band <- function(top.band) {
+  if (!is.numeric(top.band) || length(top.band) != 1 || is.na(top.band) ||
+        top.band < 100) {
+    stop("'top.band' must be a single number of at least 100.", call. = FALSE)
+  }
+}
+
 ## The smallest and largest count an answer allows; NA for the largest of an
 ## open band and for both if there are no digits.
 contact_limits <- function(x, season) {
@@ -650,7 +654,9 @@ contact_limits <- function(x, season) {
   }
   digits <- function(text) as.integer(gsub("[^0-9]", "", text))
   lower <- digits(sub("-.*$", "", x))
-  upper <- ifelse(grepl("-", x, fixed = TRUE), digits(sub("^.*-", "", x)), lower)
+  upper <- ifelse(
+    grepl("-", x, fixed = TRUE), digits(sub("^.*-", "", x)), lower
+  )
   upper[grepl("\\+\\s*$|or more", x)] <- NA_integer_
   list(lower = lower, upper = upper)
 }
@@ -659,13 +665,13 @@ contact_limits <- function(x, season) {
 resolve_contact_bands <- function(limits, bands, top.band) {
   lower <- limits$lower
   upper <- limits$upper
-  open <- is.na(upper) & !is.na(lower)
-  upper[open] <- top.band
+  open_band <- is.na(upper) & !is.na(lower)
+  upper[open_band] <- top.band
   banded <- which(!is.na(lower) & upper > lower)
   counts <- lower
   if (bands == "midpoint") {
     counts[banded] <- (lower[banded] + upper[banded]) %/% 2L
-    counts[open] <- top.band
+    counts[open_band] <- top.band
   } else if (bands == "sample") {
     counts[banded] <- as.integer(runif(
       length(banded), lower[banded], upper[banded] + 1
