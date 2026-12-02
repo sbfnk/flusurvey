@@ -33,7 +33,7 @@ dt_symptoms <- extract_data(
   clean = c("unsuccessful.join", "remove.bad.symptom.dates")
 )
 
-## healthy = "report" is the stricter alternative.
+## healthy = "report" is stricter.
 contacts <- contact_illness(
   dt_back_contacts, dt_symptoms, healthy = "follow-up"
 )
