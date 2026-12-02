@@ -83,10 +83,9 @@
 ##' 100+. From 2011-12 each band is stored as its lowest count (16, 25, 50,
 ##' 100), in 2010-11 as 16 to 19 and in 2009-10 as its label, by season of the
 ##' report date. Totals are approximate wherever a band was chosen. The codes
-##' are in
-##' \code{options$contact.bands}, \code{options$contact.bands.2010} and
-##' \code{options$contact.bands.2009}. Ranges written as "5-10" are treated as
-##' bands too.
+##' are in \code{options$contact.bands} and \code{options$contact.bands.2010};
+##' the 2009-10 labels are read as written. Ranges written as "5-10" are
+##' treated as bands too.
 ##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
 ##' physical than conversational contacts in any setting and age group, judged
 ##' by the limits of the bands. An open conversational band is never flagged.
