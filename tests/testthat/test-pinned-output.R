@@ -11,7 +11,7 @@ test_that("merge_data with default cleaning gives the pinned table", {
       classes = c(character = 4L, Date = 8L, factor = 163L, integer = 64L,
                   logical = 2L, numeric = 5L),
       missing = 137328, numeric_total = 5653741, factor_levels = 472L,
-      factor_codes = 383188, names_checksum = 956113326
+      factor_codes = 383188, names_checksum = 956030586
     )
   )
 })
@@ -28,7 +28,7 @@ test_that("merge_data with only the first reports removed gives the pinned table
       classes = c(character = 6L, Date = 8L, factor = 163L, integer = 64L,
                   logical = 1L, numeric = 5L),
       missing = 149628, numeric_total = 6017633, factor_levels = 472L,
-      factor_codes = 405368, names_checksum = 954970295
+      factor_codes = 405368, names_checksum = 954887555
     )
   )
 })
@@ -46,7 +46,7 @@ test_that("merge_data with a function for ranges gives the pinned table", {
       classes = c(character = 6L, Date = 8L, factor = 158L, integer = 69L,
                   logical = 1L, numeric = 5L),
       missing = 170358, numeric_total = 6735658, factor_levels = 462L,
-      factor_codes = 434859, names_checksum = 962733018
+      factor_codes = 434859, names_checksum = 962650278
     )
   )
 })
@@ -61,7 +61,7 @@ test_that("extract_data gives the pinned table for both seasons", {
       classes = c(character = 8L, Date = 8L, factor = 166L, integer = 67L,
                   logical = 2L, numeric = 5L),
       missing = 316601, numeric_total = 2076486, factor_levels = 478L,
-      factor_codes = 752575, names_checksum = 1026053901
+      factor_codes = 752575, names_checksum = 1025971161
     )
   )
 })
