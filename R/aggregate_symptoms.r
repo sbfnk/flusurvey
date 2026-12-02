@@ -36,6 +36,29 @@ onset_status <- function(dt) {
 ##' \code{onset} and the answers in the data unchanged. A report that already
 ##' fails another ILI criterion is not ILI, whatever its onset.
 ##'
+##' The derived definitions follow the ECDC influenza-like illness case
+##' definition (European Commission, 2018, Commission Implementing Decision
+##' (EU) 2018/945) with these differences. \code{systemic.symptoms} is any of
+##' tiredness, weakness or headache: muscle pain is not counted, and tiredness
+##' and weakness stand in for malaise.
+##' \code{fever.symptoms} is any fever column. \code{general.symptoms} is
+##' \code{fever.symptoms} or \code{systemic.symptoms}. \code{resp.symptoms} is
+##' any of sore throat, cough or shortness of breath, the respiratory criterion
+##' of the ILI definition. \code{ari.symptoms} is any of those or runny nose.
+##' It follows the respiratory criterion of the acute respiratory infection
+##' definition of the same decision but omits sudden onset and a clinician's
+##' judgement that an infection is the cause (the survey does not record it).
+##' \code{ili.symptoms} needs \code{general.symptoms} and \code{resp.symptoms}.
+##' \code{suddenly} comes from the symptom onset question and from the fever
+##' onset questions: a sudden fever onset counts as sudden even where the
+##' symptom onset question was answered "no". \code{ili} needs
+##' \code{ili.symptoms} and \code{suddenly}. \code{ili.fever} also needs
+##' \code{fever.symptoms}.
+##'
+##' @references European Commission (2018). Commission Implementing Decision
+##'   (EU) 2018/945, section 3.20 (influenza).
+##'   \url{https://eur-lex.europa.eu/eli/dec_impl/2018/945/oj}
+##'
 ##' @param symptoms a data table of symptom reports
 ##' @param ili.sudden.unknown how to interpret reports where onset is unknown
 ##'   (see above): \code{NA} (the default) leaves \code{suddenly}, \code{ili}
@@ -73,6 +96,10 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
     c("sore.throat", "cough", "shortness.breath"),
     colnames(dt)
   )
+  ari.symptoms <- intersect(
+    c("sore.throat", "cough", "shortness.breath", "blocked.runny.nose"),
+    colnames(dt)
+  )
   gi.symptoms <- intersect(c("vomiting", "diarrhoea"), colnames(dt))
 
   has_ili_columns <- length(c(fever.symptoms, systemic.symptoms)) > 0 &&
@@ -87,9 +114,13 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
     dt[, resp.symptoms := apply(dt, 1, function(x) {
       any(x[resp.symptoms] %in% c(1, "t"))
     })]
+    dt[, ari.symptoms := apply(dt, 1, function(x) {
+      any(x[ari.symptoms] %in% c(1, "t"))
+    })]
     dt[, fever.symptoms := ifelse(fever.symptoms, "t", "f")]
     dt[, systemic.symptoms := ifelse(systemic.symptoms, "t", "f")]
     dt[, resp.symptoms := ifelse(resp.symptoms, "t", "f")]
+    dt[, ari.symptoms := ifelse(ari.symptoms, "t", "f")]
     dt[, general.symptoms := fever.symptoms == "t" | systemic.symptoms == "t"]
     dt[, general.symptoms := ifelse(general.symptoms, "t", "f")]
     dt[, ili.symptoms := general.symptoms == "t" & resp.symptoms == "t"]

@@ -6,7 +6,7 @@ report <- function(id, date, ill = TRUE, start = NA, end = NA,
     no.symptoms = if (ill) "f" else "t",
     symptoms.start.date = as.Date(start), symptoms.end.date = as.Date(end),
     symptoms.end.option = option, ili = ili, ili.fever = ili.fever,
-    ili.self = ili.self, resp.symptoms = ari
+    ili.self = ili.self, ari.symptoms = ari
   )
   if (!is.null(season)) res[, season := season]
   res

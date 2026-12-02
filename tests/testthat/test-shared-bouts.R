@@ -5,7 +5,7 @@
 flu <- function(date, symptoms = character(), same = NA, start = NA,
                 end = NA, option = "date", onset = "yes", id = "a") {
   ill <- length(symptoms) > 0
-  cols <- c("fever", "tired", "cough", "sore.throat")
+  cols <- c("fever", "tired", "cough", "sore.throat", "blocked.runny.nose")
   res <- data.table::data.table(
     global_id = id, participant_id = 1L, season = "2012/13",
     date = as.Date(date), no.symptoms = if (ill) "f" else "t",
@@ -111,6 +111,23 @@ test_that("adjacent illnesses keep their own case definitions", {
   expect_equal(res$bout_ili, c("ILI", "no ILI"))
   expect_equal(res$bout_ari, c("ARI", "ARI"))
   expect_equal(res$bout_ili_fever, c("ILI", "no ILI"))
+})
+
+test_that("runny nose makes an ARI bout but not an ILI bout", {
+  symptoms <- do.call(prepare, c(wellness(), list(
+    flu("2013-01-05", c("fever", "blocked.runny.nose"),
+        start = "2013-01-03", end = "2013-01-05")
+  )))
+  evidence <- bout_evidence(symptoms)
+  expect_equal(evidence$bouts$resp.symptoms, "f")
+  expect_equal(evidence$bouts$ili, "f")
+  expect_equal(evidence$bouts$ari.symptoms, "t")
+  contacts <- data.table::data.table(
+    global_id = "a", season = "2012/13", contact.date = as.Date("2013-01-04")
+  )
+  res <- contact_illness(contacts, symptoms)
+  expect_equal(res$bout_ili, "no ILI")
+  expect_equal(res$bout_ari, "ARI")
 })
 
 jointly <- function() {

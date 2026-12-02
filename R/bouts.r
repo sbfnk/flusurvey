@@ -1,7 +1,7 @@
 ## columns that flag a case definition or one of its components
 bout_flag_columns <- c(
   "suddenly", "fever.symptoms", "systemic.symptoms", "resp.symptoms",
-  "general.symptoms", "ili.symptoms", "ili", "ili.fever", "ili.self", "gi"
+  "ari.symptoms", "general.symptoms", "ili.symptoms", "ili", "ili.fever", "ili.self", "gi"
 )
 
 ## three-valued logic on "t"/"f"/NA text
@@ -46,6 +46,8 @@ bout_flags <- function(reports, by = c("participant_id", "season", "bout")) {
     fever.symptoms = c("fever", "fever.symptom"),
     systemic.symptoms = c("tired", "weakness", "headache"),
     resp.symptoms = c("sore.throat", "cough", "shortness.breath"),
+    ari.symptoms = c("sore.throat", "cough", "shortness.breath",
+                     "blocked.runny.nose"),
     gi = c("vomiting", "diarrhoea")
   )
   for (flag in names(groups)) {
@@ -351,8 +353,9 @@ reconstruct_bouts <- function(x, precedence = "dates", chronic = "none",
 ##' the onset if any report records it as sudden) and the definitions applied
 ##' to the result. The classification belongs to the bout and does not say
 ##' that the symptoms were present together on a day. The definitions are
-##' \code{ili}, \code{ili.fever}, \code{ili.self}, \code{resp.symptoms} (ARI)
-##' and the others of \code{\link{aggregate_symptoms}} that are in the data;
+##' \code{ili}, \code{ili.fever}, \code{ili.self}, \code{resp.symptoms},
+##' \code{ari.symptoms} and the others of \code{\link{aggregate_symptoms}}
+##' that are in the data;
 ##' \code{onset.conflict} records conflicting explicit onset answers;
 ##' \code{onset} keeps the highest-precedence onset answer ("sudden",
 ##' "not.sudden", "dont_know", "not.answered", "no.question").

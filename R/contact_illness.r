@@ -79,8 +79,8 @@
 ##' be ill. Several reports on a day are combined: positive if any is
 ##' positive, otherwise missing if any is unknown. Outside bouts, within
 ##' follow-up and where status is not unknown, both are negative. The four
-##' definitions (symptom-based ILI, with fever, self-assessed ILI and ARI) stay
-##' separate.
+##' definitions (symptom-based ILI, ILI with fever, self-assessed ILI and
+##' ARI) are kept separate.
 ##'
 ##' Read the symptom data with a \code{clean} argument in
 ##' \code{\link{extract_data}} that cannot drop symptom reports, as the default
@@ -99,7 +99,8 @@
 ##' \code{no.symptoms}, \code{symptoms.start.date}, \code{symptoms.end.date}
 ##' and \code{symptoms.end.option}. The columns \code{ili} (symptom-based
 ##' ILI), \code{ili.fever} (symptom-based ILI with fever), \code{ili.self}
-##' (self-assessed ILI) and \code{resp.symptoms} (ARI) are used where present;
+##' (self-assessed ILI) and \code{ari.symptoms} (sore throat, cough,
+##' shortness of breath or runny nose) are used where present;
 ##' a missing column gives missing flags. The column \code{same} (the answer to
 ##' whether the symptoms are the same as in the previous report) is used where
 ##' present, and the symptom columns that \code{\link{aggregate_symptoms}}
@@ -135,8 +136,10 @@
 ##' ("symptoms" or "no symptoms"), and a daily column \code{current_*} and a
 ##' bout column \code{bout_*} for each of \code{ili} (symptom-based),
 ##' \code{ili_fever} (symptom-based with fever), \code{ili_self}
-##' (self-assessed), all "ILI" or "no ILI", and \code{ari} ("ARI" or
-##' "no ARI"). Each is missing where the information is lacking
+##' (self-assessed), all "ILI" or "no ILI", and \code{ari}
+##' ("ARI" or "no ARI": any of sore throat, cough, shortness of breath or
+##' runny nose).
+##' Each is missing where the information is lacking
 ##' @examples
 ##' contacts <- extract_data(
 ##'   simulated_data, years = 2013:2014, surveys = c("background", "contact")
@@ -161,7 +164,7 @@ contact_illness <- function(contacts, symptoms, min.reports = 3,
   follow_up_end <- match.arg(follow_up_end)
   flag_cols <- c(
     ili = "ili", ili_fever = "ili.fever", ili_self = "ili.self",
-    ari = "resp.symptoms"
+    ari = "ari.symptoms"
   )
   contacts <- copy(data.table(contacts))
   symptoms <- copy(data.table(symptoms))
