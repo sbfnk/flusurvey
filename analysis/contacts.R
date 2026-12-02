@@ -33,7 +33,10 @@ dt_symptoms <- extract_data(
   clean = c("unsuccessful.join", "remove.bad.symptom.dates")
 )
 
-contacts <- contact_illness(dt_back_contacts, dt_symptoms)
+## healthy = "report" is stricter.
+contacts <- contact_illness(
+  dt_back_contacts, dt_symptoms, healthy = "follow-up"
+)
 
 saveRDS(contacts, here("outputs", "contacts.rds"))
 
