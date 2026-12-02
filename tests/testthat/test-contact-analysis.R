@@ -33,3 +33,33 @@ test_that("contact extraction retains reports outside the influenza season", {
   result <- eval(call)
   expect_equal(sort(result$date), as.Date(c("2013-10-31", "2014-01-15", "2014-04-02")))
 })
+
+analysis_extraction <- function(name) {
+  path <- test_path("..", "..", "analysis", "contacts.R")
+  if (!file.exists(path)) skip("Contact analysis is not included")
+  expressions <- parse(path)
+  assignment <- expressions[[which(vapply(expressions, function(x) {
+    is.call(x) && identical(x[[1]], as.name("<-")) &&
+      identical(x[[2]], as.name(name))
+  }, logical(1)))]]
+  call <- assignment[[3]]
+  data <- lapply(simulated_data[["2013"]], data.table::copy)
+  call[[2]] <- quote(list(`2013` = data))
+  call[["years"]] <- 2013L
+  eval(call)
+}
+
+test_that("contact and symptom data keep who filled in the report", {
+  contacts <- analysis_extraction("dt_back_contacts")
+  symptoms <- analysis_extraction("dt_symptoms")
+  expect_true("self" %in% colnames(contacts))
+  expect_true("self" %in% colnames(symptoms))
+  expect_true(any(symptoms$self != "self", na.rm = TRUE))
+  ## nothing is filtered on it
+  symptom_only <- extract_data(
+    list(`2013` = simulated_data[["2013"]]), years = 2013L,
+    surveys = "symptom",
+    clean = c("unsuccessful.join", "remove.bad.symptom.dates")
+  )
+  expect_equal(nrow(symptoms), nrow(symptom_only))
+})

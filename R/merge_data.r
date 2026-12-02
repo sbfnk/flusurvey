@@ -72,7 +72,12 @@
 ##' for Sunday) is that of the report date. If the contact survey is included,
 ##' \code{contact.date} is the day the contacts describe (the day before the
 ##' report) and \code{contact.day.of.week} is its day of the week. Use these
-##' rather than \code{day.of.week} when analysing contacts.
+##' rather than \code{day.of.week} when analysing contacts. If the background
+##' survey is included, \code{self} records who filled in the report: "self",
+##' "household_member" or "someone_else". The last two are proxy reports, which
+##' are never removed by the cleaning options; they may differ in how contacts
+##' are reported, so analyses can adjust for them, analyse them separately or
+##' leave them out.
 ##' @author seb
 ##' @examples
 ##' dt <- merge_data(simulated_data[["2013"]])

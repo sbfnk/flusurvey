@@ -25,12 +25,15 @@ dt_back_contacts <- extract_data(
 ## that drops reports. Eligibility (at least three reporting days per
 ## participant and season) and follow-up (first to last report without
 ## symptoms) are applied in contact_illness(), which locates each contact by
-## contact.date: healthy within follow-up outside bouts, unknown outside it
+## contact.date: healthy within follow-up outside bouts, unknown outside it.
+## The background survey adds self (who filled in the report), and no
+## report is dropped for lacking one, so that analyses can adjust for proxy
+## reports, analyse them separately or leave them out.
 dt_symptoms <- extract_data(
   "data/flusurvey_raw_2012_2020.rds",
   years = 2012:2013,
-  surveys = "symptom",
-  clean = c("unsuccessful.join", "remove.bad.symptom.dates")
+  surveys = c("background", "symptom"),
+  clean = "remove.bad.symptom.dates"
 )
 
 contacts <- contact_illness(dt_back_contacts, dt_symptoms)
