@@ -49,9 +49,11 @@
 ##' out of \code{clean} for analyses that need these participants.
 ##' @param min.reports minimum number of symptom reporting days per participant
 ##' (ignored if 'min.reports' is not given as a cleaning option)
-##' @param ranges what to do if a number of contacts is given as a range: sample
-##' from the range ("sample"), or apply a function, given as character string
-##' (e.g., "mean")
+##' @param bands how to turn a banded contact answer into a number: the
+##' midpoint of the band, rounded down ("midpoint"), its lower edge ("lower"),
+##' or a random count from the band ("sample"). Exact counts are kept. The
+##' band "100+" counts as \code{top.band} at its midpoint and is sampled from
+##' 100 to \code{top.band}.
 ##' @param age.breaks a vector of the highest age (in whole years) in each age
 ##' group except the last (first age group starts at 0 years of age). The last
 ##' group is open-ended. The default gives the groups 0-18, 19-44, 45-64 and
@@ -63,6 +65,8 @@
 ##' participant. A band ticked as present without a number counts as one
 ##' person. A household with no band ticked gets a missing
 ##' \code{nb.household}.
+##' @param top.band the value of the band "100+" (see \code{bands}), at least
+##' 100. The default is that of Eames et al. (2012).
 ##' @param ili.sudden.unknown how to interpret reports where sudden onset is
 ##' unknown, passed to \code{\link{aggregate_symptoms}}: \code{NA} (the
 ##' default) leaves \code{ili} and \code{ili.fever} missing where onset is
@@ -74,14 +78,18 @@
 ##' report) and \code{contact.day.of.week} is its day of the week. Use these
 ##' rather than \code{day.of.week} when analysing contacts.
 ##'
-##' Contact answers are read as exact counts: a range such as "5-10" is
-##' resolved by \code{ranges}. Any other text is reduced to its digits, so an
-##' open answer such as "100+" becomes 100. Totals can therefore be lower
-##' bounds where the questionnaire top-codes.
+##' Contact totals are built from banded answers. The contact questions accept
+##' 0 to 15 contacts as exact counts, then the bands 16-24, 25-49, 50-99 and
+##' 100+. From 2011-12 each band is stored as its lowest count (16, 25, 50,
+##' 100), in 2010-11 as 16 to 19 and in 2009-10 as its label, by season of the
+##' report date. Totals are approximate wherever a band was chosen. The codes
+##' are in \code{options$contact.bands} and \code{options$contact.bands.2010}.
+##' The 2009-10 labels are read as written, and ranges such as "5-10" are
+##' also treated as bands.
 ##' \code{physical.exceeds.conversational} is \code{TRUE} for reports with more
-##' physical than conversational contacts in any setting and age group. An
-##' open conversational answer such as "100+" is never flagged. The counts
-##' themselves are not changed.
+##' physical than conversational contacts in any setting and age group, judged
+##' by the limits of the bands. An open conversational band is never flagged.
+##' The counts themselves are not changed.
 ##'
 ##' If the background survey is included, \code{self} records who filled in the
 ##' report: "self", "household_member" or "someone_else".
@@ -110,11 +118,14 @@ merge_data <- function(
     "only.symptoms"
   ),
   min.reports = 3,
-  ranges = "sample",
+  bands = c("midpoint", "lower", "sample"),
   age.breaks = c(18, 44, 64),
   ili.sudden.unknown = NA,
-  max.band.count = Inf
+  max.band.count = Inf,
+  top.band = 150
 ) {
+  bands <- match.arg(bands)
+  check_top_band(top.band)
   survey_order <- c("background", "contact", "symptom")
   if (!all(names(data) %in% survey_order)) {
     stop(
@@ -161,7 +172,7 @@ merge_data <- function(
     dt <- switch(name,
       symptom = clean_symptom(dt, clean, min.reports, ili.sudden.unknown),
       background = clean_background(dt, age.breaks, max.band.count),
-      contact = clean_contact(dt, ranges),
+      contact = clean_contact(dt, bands, top.band),
       dt
     )
 
@@ -580,31 +591,36 @@ add_household_members <- function(dt, max.band.count) {
 
 ## ---- contact survey ---------------------------------------------------------
 
-clean_contact <- function(dt, ranges) {
-  ## loop over conversational/physical variables, check for dashes, remove text
+clean_contact <- function(dt, bands, top.band) {
   types <- c("conversational", "physical")
   contact_columns <-
     grep(paste0("^", "(", paste(types, collapse = "|"), ")\\."),
       value = TRUE, colnames(dt)
     )
 
-  ## Compare the raw answers before any range is resolved. Flag a report only
-  ## if the smallest possible physical count exceeds the largest possible
-  ## conversational count.
+  ## the season is named by the year it ends in
+  season <- year(dt$date) + (month(dt$date) >= 7)
+  limits <- lapply(
+    setNames(contact_columns, contact_columns),
+    function(column) contact_limits(dt[[column]], season)
+  )
+
+  ## flag if the smallest physical count exceeds the largest conversational one
   dt[, physical.exceeds.conversational := FALSE]
   for (pcol in grep("^physical\\.", contact_columns, value = TRUE)) {
     ccol <- sub("^physical", "conversational", pcol)
     if (ccol %in% contact_columns) {
-      physical_min <- contact_bound(dt[[pcol]], "-.*$")
-      cmax <- contact_bound(dt[[ccol]], "^.*-")
-      ## an open answer such as "100+" has no upper bound
-      cmax[grepl("\\+\\s*$", as.character(dt[[ccol]]))] <- NA_integer_
-      dt[which(physical_min > cmax), physical.exceeds.conversational := TRUE]
+      dt[
+        which(limits[[pcol]]$lower > limits[[ccol]]$upper),
+        physical.exceeds.conversational := TRUE
+      ]
     }
   }
 
   for (column in contact_columns) {
-    resolve_contact_ranges(dt, column, ranges)
+    dt[, paste(column) := resolve_contact_bands(
+      limits[[column]], bands, top.band
+    )]
   }
   add_contact_totals(dt, types, contact_columns)
 
@@ -615,42 +631,52 @@ clean_contact <- function(dt, ranges) {
   dt
 }
 
-## Digits of a raw contact answer once `drop` is removed; NA if none remain.
-contact_bound <- function(x, drop) {
-  x <- as.character(x)
-  x[x == "NULL"] <- NA_character_
-  as.integer(gsub("[^0-9]", "", sub(drop, "", x)))
+check_top_band <- function(top.band) {
+  if (!is.numeric(top.band) || length(top.band) != 1 || is.na(top.band) ||
+        top.band < 100) {
+    stop("'top.band' must be a single number of at least 100.", call. = FALSE)
+  }
 }
 
-## Turns the answers of one contact column into integers; a range such as
-## "5-10" is replaced by a sample from it or by a summary of it.
-resolve_contact_ranges <- function(dt, column, ranges) {
-  dt[, paste(column) := as.character(get(column))]
-  dt[get(column) == "NULL", paste(column) := NA_character_]
-  if (ranges == "sample") {
-    dt[
-      grepl("-", get(column), fixed = TRUE),
-      paste(column) := as.character(as.integer(runif(
-        .N,
-        as.integer(sub("-.*$", "", get(column))),
-        as.integer(sub("^.*-", "", get(column))) + 1
-      )))
-    ]
-  } else {
-    ## apply a function
-    dt[
-      grepl("-", get(column), fixed = TRUE),
-      paste(column) := as.character(as.integer(do.call(
-        ranges,
-        list(c(
-          as.integer(sub("-.*$", "", get(column))),
-          as.integer(sub("^.*-", "", get(column))) + 1
-        ))
-      )))
-    ]
+## The smallest and largest count an answer allows; NA for the largest of an
+## open band and for both if there are no digits.
+contact_limits <- function(x, season) {
+  x <- as.character(x)
+  x[x == "NULL"] <- NA_character_
+  for (coding in list(
+    list(rows = season == 2011, bands = "contact.bands.2010"),
+    list(rows = season >= 2012, bands = "contact.bands")
+  )) {
+    codes <- flusurvey::options[[coding$bands]]
+    coded <- which(coding$rows & x %in% names(codes))
+    x[coded] <- codes[x[coded]]
   }
-  dt[, paste(column) := as.integer(gsub("[^0-9]", "", get(column)))]
-  invisible(dt)
+  digits <- function(text) as.integer(gsub("[^0-9]", "", text))
+  lower <- digits(sub("-.*$", "", x))
+  upper <- ifelse(
+    grepl("-", x, fixed = TRUE), digits(sub("^.*-", "", x)), lower
+  )
+  upper[grepl("\\+\\s*$|or more", x)] <- NA_integer_
+  list(lower = lower, upper = upper)
+}
+
+## Turns the limits into counts as set by `bands`.
+resolve_contact_bands <- function(limits, bands, top.band) {
+  lower <- limits$lower
+  upper <- limits$upper
+  open_band <- is.na(upper) & !is.na(lower)
+  upper[open_band] <- top.band
+  banded <- which(!is.na(lower) & upper > lower)
+  counts <- lower
+  if (bands == "midpoint") {
+    counts[banded] <- (lower[banded] + upper[banded]) %/% 2L
+    counts[open_band] <- top.band
+  } else if (bands == "sample") {
+    counts[banded] <- as.integer(runif(
+      length(banded), lower[banded], upper[banded] + 1
+    ))
+  }
+  as.integer(counts)
 }
 
 ## Adds the number of contacts by type, by type and setting, and by type and
