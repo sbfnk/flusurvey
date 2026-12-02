@@ -148,6 +148,46 @@ test_that("remove.first removes all reports on each first reporting day", {
   expect_equal(result$date, reports$date[1])
 })
 
+test_that("merge_data flags contact reports with more physical than conversational contacts", {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][1:3])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, `:=`(global_id = "a", date = as.Date("2013-11-01") + 0:2)]
+  contact[, (counts) := 2L]
+  contact[2, "physical.work.19-44" := 3L]
+  contact[3, "physical.other.65+" := NA_integer_]
+  result <- merge_data(list(contact = contact), clean = character(0))
+  expect_equal(result$physical.exceeds.conversational, c(FALSE, TRUE, FALSE))
+  expect_equal(result[["physical.work.19-44"]][2], 3L)
+})
+
+test_that("physical.exceeds.conversational ignores sampled range answers", {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][1:3])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, `:=`(global_id = "a", date = as.Date("2013-11-01") + 0:2)]
+  contact[, (counts) := lapply(.SD, as.character), .SDcols = counts]
+  contact[, (counts) := "2"]
+  contact[1, c("physical.work.19-44", "conversational.work.19-44") := "5-10"]
+  contact[2, c("physical.work.19-44", "conversational.work.19-44") := list("11-12", "5-10")]
+  contact[3, c("physical.work.19-44", "conversational.work.19-44") := list("10", "5-10")]
+  for (seed in 1:20) {
+    set.seed(seed)
+    result <- merge_data(list(contact = contact), clean = character(0))
+    expect_equal(result$physical.exceeds.conversational, c(FALSE, TRUE, FALSE))
+  }
+})
+
+test_that("physical.exceeds.conversational does not flag open conversational answers", {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][1:2])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, `:=`(global_id = "a", date = as.Date("2013-11-01") + 0:1)]
+  contact[, (counts) := lapply(.SD, as.character), .SDcols = counts]
+  contact[, (counts) := "2"]
+  contact[1, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100+")]
+  contact[2, c("physical.work.19-44", "conversational.work.19-44") := list("150", "100")]
+  result <- merge_data(list(contact = contact), clean = character(0))
+  expect_equal(result$physical.exceeds.conversational, c(FALSE, TRUE))
+})
+
 test_that("merge_data warns when joining contact and symptom surveys", {
   expect_warning(
     merge_data(simulated_data[["2013"]]), "contact_illness"
