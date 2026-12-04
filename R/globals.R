@@ -96,6 +96,7 @@ utils::globalVariables(c(
   "part.symptom.id",
   "participant_id",
   "physical.exceeds.conversational",
+  "contact.cells.missing",
   "previous.boundary",
   "previous.no.symptoms",
   "region",
