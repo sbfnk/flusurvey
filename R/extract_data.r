@@ -1,8 +1,8 @@
 ##' Extract flusurvey data
 ##'
 ##' This extracts flusurvey data for a given number of surveys and years (all by
-##' default). If \code{join} is TRUE, the season of each year is taken from its
-##' name, and a warning is given when most of its reports are dated outside
+##' default). If \code{join} is TRUE, the season of each year comes from its
+##' name. The function warns if most reports of a year are dated outside
 ##' November to April of that season.
 ##' @param data either a (named) list of (annual, named) lists of surveys, or
 ##' (much easier) a filename that contains said list.
