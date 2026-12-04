@@ -18,7 +18,9 @@ Imports:
     stats,
     utils
 Suggests:
+    callr,
     here,
+    pkgload,
     rlang,
     testthat
 Encoding: UTF-8
