@@ -14,8 +14,6 @@ dt_back_symptoms <- extract_data(
   years = 2012:2013,
   surveys = c("background", "symptom")
 )
-## Contacts and symptom reports for the illness status are read as in
-## contacts.R.
 dt_contacts <- extract_data(
   survey_data_file(),
   years = 2012:2013,
@@ -32,7 +30,6 @@ dt_symptoms <- extract_data(
   clean = "remove.bad.symptom.dates"
 )
 
-## Contact days outside follow-up have an unknown status and are dropped.
 joined <- contact_illness(dt_contacts, dt_symptoms, healthy = "follow-up")
 joined <- joined[!is.na(current_symptoms)]
 joined[, health.status := factor(
