@@ -72,12 +72,14 @@ onset_status <- function(dt) {
 ##' @param ili.sudden.unknown how to interpret reports where onset is unknown
 ##'   (see above): \code{NA} (the default) leaves \code{suddenly}, \code{ili}
 ##'   and \code{ili.fever} missing where onset is needed to decide, \code{1}
-##'   counts unknown onset as sudden and \code{0} counts it as not sudden.
+##'   counts unknown onset as sudden and \code{0} counts it as not sudden. Any
+##'   other value is an error.
 ##' @return a data table with added columns, including \code{onset}
 ##' @author seb
 ##' @import data.table
 ##' @export
 aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
+  check_ili_sudden_unknown(ili.sudden.unknown)
   dt <- copy(data.table(symptoms))
   ## calculate ili
   onset <- onset_status(dt)
@@ -150,4 +152,13 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
   }
 
   dt
+}
+
+check_ili_sudden_unknown <- function(ili.sudden.unknown) {
+  valid_unknown <- length(ili.sudden.unknown) == 1 &&
+    (is.na(ili.sudden.unknown) ||
+       (is.numeric(ili.sudden.unknown) && ili.sudden.unknown %in% 0:1))
+  if (!valid_unknown) {
+    stop("`ili.sudden.unknown` must be one of NA, 0 or 1.", call. = FALSE)
+  }
 }

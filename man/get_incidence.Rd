@@ -32,9 +32,10 @@ default: "ili"}
 \item{denominator}{what to use as denominator, active members or all reports
 in a week}
 
-\item{min.N}{the minimum denominator, by default 1}
+\item{min.N}{the minimum denominator, a single non-negative number; by
+default 1}
 
-\item{by}{one or more variables by which to group}
+\item{by}{one or more columns of \code{data} by which to group}
 
 \item{exclude}{bouts to leave out of the incidence: any of
 "unknown.onset" (no reported start date, which needs
