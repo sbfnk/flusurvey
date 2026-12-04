@@ -118,11 +118,9 @@ physical than conversational contacts in any setting and age group, judged
 by the limits of the bands. An open conversational band is never flagged.
 The counts themselves are not changed.
 
-A blank cell of the contact grid is an unanswered question, not a zero. A
-total is \code{NA} if any cell it sums is \code{NA}, and
+A contact total is \code{NA} if any cell it sums is \code{NA}.
 \code{contact.cells.missing} gives the number of \code{NA} cells of each
-report, so that partly answered reports can be kept or dropped as the
-analysis requires.
+report.
 
 If the background survey is included, \code{self} records who filled in the
 report: "self", "household_member" or "someone_else".
