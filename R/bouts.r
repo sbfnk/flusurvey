@@ -84,7 +84,7 @@ bout_flags <- function(reports, by = c("participant_id", "season", "bout")) {
 }
 
 ## Assign each symptomatic report to a bout, in place. The reports need to be
-## sorted by participant, season and date, and to have an id column. A report
+## sorted by participant, season and date. A report
 ## not answered "no" also starts a new bout where its start date is after the
 ## previous end date ("dates"; not if it is answered "yes" with "continuation")
 ## or after the date of the previous report ("report.date").
