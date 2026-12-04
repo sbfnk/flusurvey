@@ -118,6 +118,10 @@ physical than conversational contacts in any setting and age group, judged
 by the limits of the bands. An open conversational band is never flagged.
 The counts themselves are not changed.
 
+A contact total is \code{NA} if any cell it sums is \code{NA}.
+\code{contact.cells.missing} gives the number of \code{NA} cells of each
+report.
+
 If the background survey is included, \code{self} records who filled in the
 report: "self", "household_member" or "someone_else".
 }

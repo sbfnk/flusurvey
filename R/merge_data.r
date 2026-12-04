@@ -91,6 +91,10 @@
 ##' by the limits of the bands. An open conversational band is never flagged.
 ##' The counts themselves are not changed.
 ##'
+##' A contact total is \code{NA} if any cell it sums is \code{NA}.
+##' \code{contact.cells.missing} gives the number of \code{NA} cells of each
+##' report.
+##'
 ##' If the background survey is included, \code{self} records who filled in the
 ##' report: "self", "household_member" or "someone_else".
 ##' @author seb
@@ -103,7 +107,7 @@
 ##' @import data.table
 ##' @importFrom lubridate interval years
 ##' @importFrom plyr revalue
-##' @importFrom stats runif
+##' @importFrom stats runif setNames
 ##' @export
 merge_data <- function(
   data,
@@ -710,11 +714,17 @@ add_contact_totals <- function(dt, types, contact_columns) {
   }
 
   for (column_name in names(columns)) {
+    if (length(columns[[column_name]]) == 0) {
+      dt[, paste(column_name) := NA_integer_]
+      next
+    }
     dt[,
-      paste(column_name) := as.integer(rowSums(.SD, na.rm = TRUE)) *
-        ifelse(rowSums(is.na(.SD)) == ncol(.SD), NA, 1L),
+      paste(column_name) := as.integer(rowSums(.SD)),
       .SDcols = columns[[column_name]]
     ]
   }
+  dt[, contact.cells.missing := as.integer(rowSums(is.na(.SD))),
+    .SDcols = contact_columns
+  ]
   invisible(dt)
 }
