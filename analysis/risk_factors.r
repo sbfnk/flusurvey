@@ -1,16 +1,19 @@
 library('flusurvey')
 library('tidyverse')
+library('here')
+
+source(here("analysis", "setup.R"))
 
 create <- FALSE
 
 if (create) {
-  dt <- extract_data(file.path("data", "flusurvey_raw_2010_2019.rds"), years=2012:2019, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
+  dt <- extract_data(data_file, years=2012:2019, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
 
   bouts <- bouts_of_illness(dt, symptomatic.only=FALSE)
-  saveRDS(bouts, "data/bouts_risk_factors.rds")
+  saveRDS(bouts, output_path("bouts_risk_factors.rds"))
 }
 
-bouts <- readRDS("data/bouts_risk_factors.rds")
+bouts <- readRDS(output_path("bouts_risk_factors.rds"))
 
 df_reduced <- bouts %>%
   as_tibble() %>%
@@ -54,14 +57,14 @@ df_reduced <- bouts %>%
   select(-any.ili) %>%
   distinct()
 
- saveRDS(df_reduced, "bouts_reduced.rds")
+ saveRDS(df_reduced, output_path("bouts_reduced.rds"))
 
 library('dplyr')
 library('readr')
 
-df_reduced <- readRDS("bouts_reduced.rds")
+df_reduced <- readRDS(output_path("bouts_reduced.rds"))
 
-write_csv(df_reduced, "flusurvey_episodes.csv")
+write_csv(df_reduced, output_path("flusurvey_episodes.csv"))
 
 df_reduced_jenny <- bouts %>%
   tbl_df() %>%
@@ -80,5 +83,5 @@ df_reduced_jenny <- bouts %>%
          starts_with("contact."),
          starts_with("visit."))
 
-write_csv(df_reduced_jenny, "flusurvey_hsb.csv")
+write_csv(df_reduced_jenny, output_path("flusurvey_hsb.csv"))
 

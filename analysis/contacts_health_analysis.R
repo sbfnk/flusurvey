@@ -7,18 +7,20 @@ library("ggplot2")
 library("data.table")
 library("here")
 
+source(here("analysis", "setup.R"))
+
 dt_symptoms <- extract_data(
-  "data/flusurvey_raw_2012_2020.rds",
+  data_file,
   years = 2012:2013,
   surveys = "symptom"
 )
 dt_back_symptoms <- extract_data(
-  "data/flusurvey_raw_2012_2020.rds",
+  data_file,
   years = 2012:2013,
   surveys = c("background", "symptom")
 )
 dt_contacts <- extract_data(
-  "data/flusurvey_raw_2012_2020.rds",
+  data_file,
   years = 2012:2013,
   surveys = c("background", "contact")
 )
@@ -67,10 +69,9 @@ contacts <- dc |>
     month = floor_date(date, "month")
   )
 
-dir.create(here("res"), showWarnings = FALSE)
-saveRDS(contacts, here("res", "contacts_health.rds"))
+saveRDS(contacts, output_path("contacts_health.rds"))
 
-contacts <- readRDS(here("res", "contacts_health.rds"))
+contacts <- readRDS(output_path("contacts_health.rds"))
 
 hvsw <- contacts |>
   group_by(season, week, health.status) |>
@@ -97,13 +98,11 @@ hvsm <- dc |>
   pivot_wider(names_from = health.status, values_from = mc) |>
   filter(!is.na(ill), !is.na(healthy))
 
-dir.create(here("figures"), showWarnings = FALSE)
-
 p <- ggplot(hvsw, aes(x = healthy, y = ill)) +
   geom_point() +
   geom_smooth(method = "lm") +
   theme_cowplot()
-save_plot(here("figures", "dc_vs_dc_mean.pdf"), p)
+save_plot(output_path("dc_vs_dc_mean.pdf"), p)
 
 s <- stats::lm(formula = ill ~ healthy, data = hvsw)
 print(confint(s))
@@ -130,7 +129,7 @@ p <- ggplot(
   aes(x = month, group = status_season, y = contacts, colour = health.status)
 ) +
   geom_line()
-save_plot(here("figures", "contacts_by_month_health.pdf"), p)
+save_plot(output_path("contacts_by_month_health.pdf"), p)
 
 hvsl <- hvsw |>
   pivot_longer(
@@ -147,7 +146,7 @@ p <- ggplot(hvsl, aes(x = incidence, y = mc, color = health.status)) +
   ylab("Median number of contacts") +
   theme_cowplot() +
   theme(legend.position = "top")
-save_plot(here("figures", "contacts_vs_incidence.pdf"), p)
+save_plot(output_path("contacts_vs_incidence.pdf"), p)
 
 s <- stats::lm(
   formula = mc ~ incidence,
