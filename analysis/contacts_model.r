@@ -8,7 +8,7 @@ library("here")
 source(here("analysis", "setup.R"))
 
 options(mc.cores = parallel::detectCores())
-rstan_options(auto_write = TRUE)
+rstan::rstan_options(auto_write = TRUE)
 
 "Script for modelling flusurvey contact data.
 
@@ -25,7 +25,7 @@ if (!interactive()) {
   if (opts[["help"]])
   {
     print(opts)
-    exit()
+    quit(save = "no")
   }
 }
 
