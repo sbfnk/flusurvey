@@ -123,26 +123,6 @@ drop_missing_surveys <- function(data, years, surveys) {
   surveys
 }
 
-## Warns if most report dates lie outside November to April of the season the
-## year is labelled as.
-warn_season_dates <- function(dates, year) {
-  dates <- dates[!is.na(dates)]
-  if (length(dates) == 0) {
-    return(invisible(NULL))
-  }
-  inside <- dates >= as.Date(sprintf("%d-11-01", year - 1)) &
-    dates <= as.Date(sprintf("%d-04-01", year))
-  if (mean(!inside) > 0.5) {
-    warning(
-      "Most reports of '", year, "' are dated outside the season it is ",
-      "labelled as (", sprintf("%s/%s", year - 1, year - 2000),
-      ", November to April), so the season label may be wrong.",
-      call. = FALSE
-    )
-  }
-  invisible(NULL)
-}
-
 ## Combines the tables of the years into one, with the season and numbers that
 ## identify the participants.
 join_years <- function(res, years) {
@@ -156,11 +136,19 @@ join_years <- function(res, years) {
         paste(id_name) := paste(year, get(id_name), sep = ".")
       ]
     }
-    warn_season_dates(res[[as.character(year)]]$date, year)
-    res[[as.character(year)]][
-      ,
-      season := sprintf("%s/%s", year - 1, year - 2000)
-    ]
+    label <- sprintf("%s/%s", year - 1, year - 2000)
+    dates <- res[[as.character(year)]]$date
+    dates <- dates[!is.na(dates)]
+    outside <- dates < as.Date(sprintf("%d-11-01", year - 1)) |
+      dates > as.Date(sprintf("%d-04-01", year))
+    if (length(dates) > 0 && mean(outside) > 0.5) {
+      warning(
+        "Most reports of '", year, "' are dated outside the season it is ",
+        "labelled as (", label, "), so the season label may be wrong.",
+        call. = FALSE
+      )
+    }
+    res[[as.character(year)]][, season := label]
   }
   res <- rbindlist(res, use.names = TRUE, fill = TRUE)
 
