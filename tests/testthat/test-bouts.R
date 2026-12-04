@@ -398,3 +398,11 @@ test_that("invalid rule arguments are rejected for the new rules", {
   expect_error(bouts_of_illness(dates_example(), unresolved = "drop"))
   expect_error(get_incidence(incidence_example(), exclude = "unknown.ends"))
 })
+
+test_that("data without participant_id and season give a clear error", {
+  merged <- merge_data(simulated_data[["2013"]][c("background", "symptom")])
+  expect_error(bouts_of_illness(merged), "participant_id.*season")
+  expect_error(bout_evidence(merged), "participant_id.*season")
+  expect_error(get_incidence(merged), "participant_id.*season")
+  expect_error(bouts_of_illness(a[, !"season"]), "season")
+})
