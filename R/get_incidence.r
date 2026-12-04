@@ -67,7 +67,9 @@ get_incidence <- function(
   exclude <- check_exclude(exclude)
   aggregation <- match.arg(aggregation)
   denominator <- match.arg(denominator)
-  check_min_n(min.N)
+  if (!is.numeric(min.N) || length(min.N) != 1 || is.na(min.N) || min.N < 0) {
+    stop("`min.N` must be a single non-negative number.", call. = FALSE)
+  }
   check_columns(data, incidence.columns, "incidence.columns")
   if (!is.null(by)) check_columns(data, by, "by")
 
@@ -128,12 +130,6 @@ get_incidence <- function(
   setkeyv(incidence, aggregation)
 
   incidence
-}
-
-check_min_n <- function(min.N) {
-  if (!is.numeric(min.N) || length(min.N) != 1 || is.na(min.N) || min.N < 0) {
-    stop("`min.N` must be a single non-negative number.", call. = FALSE)
-  }
 }
 
 check_columns <- function(data, columns, arg) {
