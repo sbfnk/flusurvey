@@ -1,7 +1,9 @@
 ##' Extract flusurvey data
 ##'
 ##' This extracts flusurvey data for a given number of surveys and years (all by
-##' default).
+##' default). If \code{join} is TRUE, the season of each year comes from its
+##' name. The function warns if most reports of a year are dated outside
+##' 1 November to 1 April of that season (the window \code{limit.season} uses).
 ##' @param data either a (named) list of (annual, named) lists of surveys, or
 ##' (much easier) a filename that contains said list.
 ##' @param surveys the surveys to extract (e.g., "background", "symptom",
@@ -134,10 +136,19 @@ join_years <- function(res, years) {
         paste(id_name) := paste(year, get(id_name), sep = ".")
       ]
     }
-    res[[as.character(year)]][
-      ,
-      season := sprintf("%s/%s", year - 1, year - 2000)
-    ]
+    label <- sprintf("%s/%s", year - 1, year - 2000)
+    dates <- res[[as.character(year)]]$date
+    dates <- dates[!is.na(dates)]
+    outside <- dates < as.Date(sprintf("%d-11-01", year - 1)) |
+      dates > as.Date(sprintf("%d-04-01", year))
+    if (length(dates) > 0 && mean(outside) > 0.5) {
+      warning(
+        "Most reports of '", year, "' are dated outside the season it is ",
+        "labelled as (", label, "), so the season label may be wrong.",
+        call. = FALSE
+      )
+    }
+    res[[as.character(year)]][, season := label]
   }
   res <- rbindlist(res, use.names = TRUE, fill = TRUE)
 
