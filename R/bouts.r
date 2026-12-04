@@ -1,7 +1,8 @@
 ## columns that flag a case definition or one of its components
 bout_flag_columns <- c(
   "suddenly", "fever.symptoms", "systemic.symptoms", "resp.symptoms",
-  "ari.symptoms", "general.symptoms", "ili.symptoms", "ili", "ili.fever", "ili.self", "gi"
+  "ari.symptoms", "general.symptoms", "ili.symptoms", "ili",
+  "ili.fever", "ili.self", "gi"
 )
 
 ## three-valued logic on "t"/"f"/NA text
