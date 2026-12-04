@@ -14,7 +14,7 @@ source(here("analysis", "setup.R"))
 
 interesting_weeks <- as.Date(c("2012-12-17", "2012-12-24", "2012-12-31", "2013-01-07", "2013-01-14"))
 
-dt_back_contacts <- extract_data(data_file, years=2012:2013, surveys=c("background", "contact")) %>%
+dt_back_contacts <- extract_data(survey_data_file(), years=2012:2013, surveys=c("background", "contact")) %>%
   mutate(date_week = floor_date(date, "week", 1)) %>%
   filter(between(date_week, as.Date(interesting_weeks[1]), as.Date(interesting_weeks[5]))) %>%
   janitor::clean_names()

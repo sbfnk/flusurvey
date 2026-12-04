@@ -12,7 +12,7 @@ library("here")
 source(here("analysis", "setup.R"))
 
 dt_back_contacts <- extract_data(
-  data_file,
+  survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "contact"),
   ## The season window applies to influenza incidence; contact behaviour has
@@ -30,7 +30,7 @@ dt_back_contacts <- extract_data(
 ## contact.date: healthy within follow-up outside bouts, unknown outside it.
 ## The background survey adds self (who filled in the report).
 dt_symptoms <- extract_data(
-  data_file,
+  survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "symptom"),
   clean = "remove.bad.symptom.dates"

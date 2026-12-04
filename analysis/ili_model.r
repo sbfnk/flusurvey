@@ -19,7 +19,7 @@ categorical_to_single <- function(dt, var) {
     return(dt)
 }
 
-dt <- extract_data(data_file, years=2012:2013)
+dt <- extract_data(survey_data_file(), years=2012:2013)
 
 bouts <- bouts_of_illness(dt) %>%
     filter(!is.na(ili))

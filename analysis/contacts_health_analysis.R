@@ -10,17 +10,17 @@ library("here")
 source(here("analysis", "setup.R"))
 
 dt_symptoms <- extract_data(
-  data_file,
+  survey_data_file(),
   years = 2012:2013,
   surveys = "symptom"
 )
 dt_back_symptoms <- extract_data(
-  data_file,
+  survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "symptom")
 )
 dt_contacts <- extract_data(
-  data_file,
+  survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "contact")
 )

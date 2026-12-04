@@ -8,7 +8,7 @@ source(here("analysis", "setup.R"))
 create <- !file.exists(output_path("bouts_risk_factors.rds"))
 
 if (create) {
-  dt <- extract_data(data_file, years=2012:2020, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
+  dt <- extract_data(survey_data_file(), years=2012:2020, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
 
   bouts <- bouts_of_illness(dt, symptomatic.only=FALSE)
   saveRDS(bouts, output_path("bouts_risk_factors.rds"))
