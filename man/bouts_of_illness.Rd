@@ -7,7 +7,6 @@
 bouts_of_illness(
   x,
   symptomatic.only = TRUE,
-  as.data.frame = TRUE,
   start.date = c("earliest", "last"),
   missing.start = c("first.report", "missing"),
   inverted.dates = c("keep", "clear", "reset.end"),
@@ -22,8 +21,6 @@ bouts_of_illness(
 \item{x}{the data to extract bouts from}
 
 \item{symptomatic.only}{whether to only include symptomatic periods}
-
-\item{as.data.frame}{currently has no effect}
 
 \item{start.date}{which reported start date to use for a bout: the
 "earliest" one reported (the default, because the last reported date can

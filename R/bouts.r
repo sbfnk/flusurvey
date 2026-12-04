@@ -90,9 +90,6 @@ bout_flags <- function(reports, by = c("participant_id", "season", "bout")) {
 assign_bouts <- function(dt, precedence = "dates") {
   dt[, new.bout := (same == "no")]
   dt[, part.symptom.id := seq_len(.N), by = list(participant_id, season)]
-  dt[, first.no.symptoms := first_symptom_free(no.symptoms),
-    by = list(participant_id, season)
-  ]
   ## A continuing illness at the first observed symptomatic report is still
   ## a bout; its onset may predate observation or remain unknown.
   dt[no.symptoms == "f", new.bout := new.bout | seq_len(.N) == 1L,
@@ -466,7 +463,6 @@ expand_to_days <- function(dt, daily.flags, report.flags, flag.columns) {
 ##'
 ##' @param x the data to extract bouts from
 ##' @param symptomatic.only whether to only include symptomatic periods
-##' @param as.data.frame currently has no effect
 ##' @param chronic Rule for chronic-only reports: "none" applies no rule;
 ##' "duration" excludes symptomatic reports with a valid interval longer
 ##' than \code{chronic.days} days from bout reconstruction. Duration alone
@@ -519,7 +515,7 @@ expand_to_days <- function(dt, daily.flags, report.flags, flag.columns) {
 ##' @importFrom stats median
 ##' @export
 bouts_of_illness <- function(
-  x, symptomatic.only = TRUE, as.data.frame = TRUE,
+  x, symptomatic.only = TRUE,
   start.date = c("earliest", "last"),
   missing.start = c("first.report", "missing"),
   inverted.dates = c("keep", "clear", "reset.end"),
@@ -580,9 +576,7 @@ bouts_of_illness <- function(
 
   tf_columns <- intersect(colnames(dt), tf)
 
-  cat("Merging columns:\n")
   for (column in tf_columns) {
-    cat("  ", column, "\n")
     if (grepl("\\.no(ne)?$", column)) {
       dt[!is.na(bout),
         paste(column) := factor(
@@ -638,23 +632,11 @@ bouts_of_illness <- function(
   if (symptomatic.only) {
     dt <- dt[!is.na(min.part.symptom.id)]
   }
-  dt[, id := NULL]
+  dt[, c("id", "part.symptom.id") := NULL]
   if (daily.flags != "none") {
     dt <- expand_to_days(dt, daily.flags, report.flags, flag.columns)
   }
   dt[]
-}
-
-## The position of the first report without symptoms, 0 if there is none, and
-## missing if any answer is missing: any() alone would ignore missing values
-## next to a "t". It always returns an integer, because data.table fixes the
-## column type from the first group it evaluates.
-first_symptom_free <- function(no.symptoms) {
-  if (anyNA(no.symptoms)) {
-    return(NA_integer_)
-  }
-  free <- which(no.symptoms == "t")
-  if (length(free) == 0L) 0L else free[1]
 }
 
 # A bout is flagged as ongoing at entry if any of its reports is.
