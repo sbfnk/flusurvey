@@ -1,3 +1,12 @@
+## Whether any of the columns is positive ("t" or 1) in each row; missing
+## values are not positive.
+any_positive <- function(dt, columns) {
+  positive <- vapply(columns, function(column) {
+    as.character(dt[[column]]) %in% c("1", "t")
+  }, logical(nrow(dt)))
+  rowSums(matrix(positive, nrow = nrow(dt))) > 0
+}
+
 ## Record the onset as answered: "sudden", "not.sudden", "dont_know" (explicit
 ## answer), "not.answered" (question asked, no answer) or "no.question" (no
 ## onset column at all). The fever questions settle onset only where they
@@ -105,18 +114,10 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
   has_ili_columns <- length(c(fever.symptoms, systemic.symptoms)) > 0 &&
     length(resp.symptoms) > 0
   if (has_ili_columns) {
-    dt[, fever.symptoms := apply(dt, 1, function(x) {
-      any(x[c(fever.symptoms)] %in% c(1, "t"))
-    })]
-    dt[, systemic.symptoms := apply(dt, 1, function(x) {
-      any(x[c(systemic.symptoms)] %in% c(1, "t"))
-    })]
-    dt[, resp.symptoms := apply(dt, 1, function(x) {
-      any(x[resp.symptoms] %in% c(1, "t"))
-    })]
-    dt[, ari.symptoms := apply(dt, 1, function(x) {
-      any(x[ari.symptoms] %in% c(1, "t"))
-    })]
+    dt[, fever.symptoms := any_positive(dt, fever.symptoms)]
+    dt[, systemic.symptoms := any_positive(dt, systemic.symptoms)]
+    dt[, resp.symptoms := any_positive(dt, resp.symptoms)]
+    dt[, ari.symptoms := any_positive(dt, ari.symptoms)]
     dt[, fever.symptoms := ifelse(fever.symptoms, "t", "f")]
     dt[, systemic.symptoms := ifelse(systemic.symptoms, "t", "f")]
     dt[, resp.symptoms := ifelse(resp.symptoms, "t", "f")]
@@ -144,9 +145,7 @@ aggregate_symptoms <- function(symptoms, ili.sudden.unknown = NA) {
   }
 
   if (length(gi.symptoms) > 0) {
-    dt[, gi := apply(dt, 1, function(x) {
-      any(x[gi.symptoms] %in% c(1, "t"))
-    })]
+    dt[, gi := any_positive(dt, gi.symptoms)]
     dt[, gi := ifelse(gi, "t", "f")]
   }
 

@@ -56,6 +56,8 @@ a data.table with the incidence
 This calculates incidence according to a given column in the supplied data.
 }
 \details{
+Weeks start on Monday.
+
 A bout is ongoing at entry when its start is before the participant's
 first report. \code{exclude = "ongoing.at.entry"} uses the
 \code{illness.ongoing.at.entry} column from \code{\link{merge_data}}, which
