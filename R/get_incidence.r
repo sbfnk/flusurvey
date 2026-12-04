@@ -7,8 +7,9 @@
 ##' @param aggregation the timescale of aggregation, by default "week"
 ##' @param denominator what to use as denominator, active members or all reports
 ##' in a week
-##' @param min.N the minimum denominator, by default 1
-##' @param by one or more variables by which to group
+##' @param min.N the minimum denominator, a single non-negative number; by
+##' default 1
+##' @param by one or more columns of \code{data} by which to group
 ##' @param exclude bouts to leave out of the incidence: any of
 ##' "unknown.onset" (no reported start date, which needs
 ##' \code{missing.start = "missing"}), "unknown.end" (no reported end date,
@@ -66,6 +67,9 @@ get_incidence <- function(
   exclude <- check_exclude(exclude)
   aggregation <- match.arg(aggregation)
   denominator <- match.arg(denominator)
+  check_min_n(min.N)
+  check_columns(data, incidence.columns, "incidence.columns")
+  if (!is.null(by)) check_columns(data, by, "by")
 
   dt <- copy(data)
   bouts <- bouts_of_illness(
@@ -124,6 +128,24 @@ get_incidence <- function(
   setkeyv(incidence, aggregation)
 
   incidence
+}
+
+check_min_n <- function(min.N) {
+  if (!is.numeric(min.N) || length(min.N) != 1 || is.na(min.N) || min.N < 0) {
+    stop("`min.N` must be a single non-negative number.", call. = FALSE)
+  }
+}
+
+check_columns <- function(data, columns, arg) {
+  if (!is.character(columns) || anyNA(columns)) {
+    stop("`", arg, "` must be a character vector of column names.",
+         call. = FALSE)
+  }
+  missing_columns <- setdiff(columns, colnames(data))
+  if (length(missing_columns) > 0) {
+    stop("`", arg, "` has columns that are not in the data: ",
+         paste(missing_columns, collapse = ", "), ".", call. = FALSE)
+  }
 }
 
 check_exclude <- function(exclude) {

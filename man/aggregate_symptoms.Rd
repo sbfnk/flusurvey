@@ -12,7 +12,7 @@ aggregate_symptoms(symptoms, ili.sudden.unknown = NA)
 \item{ili.sudden.unknown}{how to interpret reports where onset is unknown
 (see above): \code{NA} (the default) leaves \code{suddenly}, \code{ili}
 and \code{ili.fever} missing where onset is needed to decide, \code{1}
-counts unknown onset as sudden and \code{0} counts it as not sudden.}
+counts unknown onset as sudden and \code{0} counts it as not sudden. Any other value is an error.}
 }
 \value{
 a data table with added columns, including \code{onset}

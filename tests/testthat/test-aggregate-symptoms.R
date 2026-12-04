@@ -104,3 +104,14 @@ test_that("ari.symptoms counts runny nose, resp.symptoms does not", {
   expect_equal(res$ari.symptoms, c("t", "f", "t"))
   expect_equal(res$ili, c("f", "f", "t"))
 })
+
+test_that("ili.sudden.unknown must be NA, 0 or 1", {
+  for (bad in list("yes", 0.5, c(0, 1), NULL, TRUE, 2)) {
+    expect_error(
+      aggregate_symptoms(make_symptoms(), ili.sudden.unknown = bad),
+      "ili.sudden.unknown"
+    )
+  }
+  expect_no_error(aggregate_symptoms(make_symptoms(), ili.sudden.unknown = 0))
+  expect_no_error(aggregate_symptoms(make_symptoms(), ili.sudden.unknown = 1L))
+})
