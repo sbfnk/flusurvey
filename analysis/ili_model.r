@@ -246,6 +246,6 @@ saveRDS(list(random=random_model,
 ili_models <- readRDS(output_path("ili_models.rds"))
 ct <- coeftab(ili_models$variate)
 pars <- grep("^b", rownames(ct@coefs), value = TRUE)
-png(output_path(paste0(type, "ili_model.png")))
+png(output_path("ili_model.png"))
 plot(ct, pars = pars, labels = "")
 dev.off()
