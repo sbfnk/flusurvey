@@ -714,6 +714,10 @@ add_contact_totals <- function(dt, types, contact_columns) {
   }
 
   for (column_name in names(columns)) {
+    if (length(columns[[column_name]]) == 0) {
+      dt[, paste(column_name) := NA_integer_]
+      next
+    }
     dt[,
       paste(column_name) := as.integer(rowSums(.SD)),
       .SDcols = columns[[column_name]]
