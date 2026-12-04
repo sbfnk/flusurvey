@@ -589,27 +589,26 @@ bouts_of_illness <- function(
 
   tf_columns <- intersect(colnames(dt), tf)
 
-  for (column in tf_columns) {
-    if (grepl("\\.no(ne)?$", column)) {
-      dt[!is.na(bout),
-        paste(column) := factor(
-          as.integer(all(get(column) == "t")),
-          levels = 0:1,
-          labels = c("f", "t")
-        ),
-        by = list(participant_id, season, bout)
-      ]
-    } else {
-      dt[!is.na(bout),
-        paste(column) := factor(
-          as.integer(any(get(column) == "t")),
-          levels = 0:1,
-          labels = c("f", "t")
-        ),
-        by = list(participant_id, season, bout)
-      ]
+  in.bout <- which(!is.na(dt$bout))
+  dt[in.bout, bout.group := .GRP, by = list(participant_id, season, bout)]
+  group <- dt$bout.group[in.bout]
+  all.columns <- grep("\\.no(ne)?$", tf_columns, value = TRUE)
+  any.columns <- setdiff(tf_columns, all.columns)
+  combine <- function(columns, fun) {
+    if (length(columns) == 0) return(invisible(NULL))
+    combined <- dt[in.bout,
+      lapply(.SD, function(x) as.integer(fun(x == "t"))),
+      by = bout.group, .SDcols = columns
+    ]
+    for (column in columns) {
+      set(dt, i = in.bout, j = column, value = factor(
+        combined[[column]][group], levels = 0:1, labels = c("f", "t")
+      ))
     }
   }
+  combine(all.columns, all)
+  combine(any.columns, any)
+  dt[, bout.group := NULL]
   merge_bout_flags(dt)
   if ("health.score" %in% colnames(dt)) {
     dt[!is.na(bout),

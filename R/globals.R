@@ -25,6 +25,7 @@ utils::globalVariables(c(
   "birthmonth",
   "birthyear",
   "bout",
+  "bout.group",
   "contact.date",
   "contact.day.of.week",
   "day",

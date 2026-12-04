@@ -18,7 +18,8 @@ get_incidence(
   precedence = c("dates", "continuation", "report.date"),
   unresolved = c("fill", "missing"),
   chronic = c("none", "duration"),
-  chronic.days = NULL
+  chronic.days = NULL,
+  bouts = NULL
 )
 }
 \arguments{
@@ -51,6 +52,12 @@ bouts and their dates are set, see \code{\link{bouts_of_illness}};
 
 \item{chronic, chronic.days}{chronic report rule passed to
 \code{\link{bouts_of_illness}}; all reports remain in the denominator}
+
+\item{bouts}{optionally, bouts already built from \code{data} by
+\code{\link{bouts_of_illness}} with its default \code{symptomatic.only}
+and \code{daily.flags}. They are used as they are, so the bout arguments
+above (\code{start.date} to \code{chronic.days}) must then be left unset;
+\code{exclude} still applies.}
 }
 \value{
 a data.table with the incidence
@@ -81,6 +88,8 @@ data. An analysis should state whether they were included.
 dt <- extract_data(simulated_data, years = 2013:2014)
 get_incidence(dt, incidence.columns = "ili", aggregation = "week")
 get_incidence(dt, by = "agegroup")
+bouts <- bouts_of_illness(dt)
+get_incidence(dt, bouts = bouts, aggregation = "month")
 }
 \author{
 seb
