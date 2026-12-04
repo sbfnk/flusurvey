@@ -26,8 +26,7 @@
 ##' \code{\link{bouts_of_illness}} with its default \code{symptomatic.only}
 ##' and \code{daily.flags}. They are used as they are, so the bout arguments
 ##' above (\code{start.date} to \code{chronic.days}) must then be left unset;
-##' \code{exclude} still applies. Building the bouts once and passing them to
-##' several calls avoids rebuilding them each time.
+##' \code{exclude} still applies.
 ##' @details
 ##' Weeks start on Monday.
 ##'

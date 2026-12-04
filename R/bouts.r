@@ -589,8 +589,6 @@ bouts_of_illness <- function(
 
   tf_columns <- intersect(colnames(dt), tf)
 
-  ## one grouped pass over all columns; groups are numbered in order of
-  ## first appearance, so the results line up with the group number
   in.bout <- which(!is.na(dt$bout))
   dt[in.bout, bout.group := .GRP, by = list(participant_id, season, bout)]
   group <- dt$bout.group[in.bout]
