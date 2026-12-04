@@ -4,7 +4,8 @@ library('here')
 
 source(here("analysis", "setup.R"))
 
-create <- FALSE
+## the bouts take a while to build, so they are kept between runs
+create <- !file.exists(output_path("bouts_risk_factors.rds"))
 
 if (create) {
   dt <- extract_data(data_file, years=2012:2019, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
