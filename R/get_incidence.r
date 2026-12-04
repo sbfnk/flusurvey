@@ -24,8 +24,8 @@
 ##' \code{\link{bouts_of_illness}}; all reports remain in the denominator
 ##' @param bouts optionally, bouts already built from \code{data} by
 ##' \code{\link{bouts_of_illness}} with its default \code{symptomatic.only}
-##' and \code{daily.flags}. They are used as they are, so the bout arguments
-##' above (\code{start.date} to \code{chronic.days}) must then be left unset;
+##' and \code{daily.flags}. They are used unchanged, and the bout arguments
+##' above (\code{start.date} to \code{chronic.days}) must then be left unset.
 ##' \code{exclude} still applies.
 ##' @details
 ##' Weeks start on Monday.
