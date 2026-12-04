@@ -8,7 +8,7 @@ source(here("analysis", "setup.R"))
 create <- !file.exists(output_path("bouts_risk_factors.rds"))
 
 if (create) {
-  dt <- extract_data(data_file, years=2012:2019, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
+  dt <- extract_data(data_file, years=2012:2020, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
 
   bouts <- bouts_of_illness(dt, symptomatic.only=FALSE)
   saveRDS(bouts, output_path("bouts_risk_factors.rds"))
@@ -68,7 +68,7 @@ df_reduced <- readRDS(output_path("bouts_reduced.rds"))
 write_csv(df_reduced, output_path("flusurvey_episodes.csv"))
 
 df_reduced_jenny <- bouts %>%
-  tbl_df() %>%
+  as_tibble() %>%
   filter(season == "2019/20",
          ili.symptoms == "t" | ili == "t" |
          ili.fever == "t" | ili.self == "t") %>%
