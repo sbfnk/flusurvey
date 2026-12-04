@@ -60,7 +60,7 @@ options <- list(
   iter=4000
 )
 
-variables <- c("agegroup", "weekday", "season_month", "month_name", "gender", "nb_household", "nb_household_children", "main_activity", "occupation", "highest_education", "incidence", "health_status", "incidence:health_status", "urban_rural", "work_urban_rural", "enclosed_indoor_space", "public_transport")
+variables <- c("agegroup", "weekday", "season_month", "month_name", "gender", "nb_household", "nb_household_children", "main_activity", "occupation", "highest_education", "incidence", "current_symptoms", "incidence:current_symptoms", "urban_rural", "work_urban_rural", "enclosed_indoor_space", "public_transport")
 
 if (model=="random") {
   formula <- 1
