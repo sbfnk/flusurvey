@@ -20,9 +20,7 @@
 ##' @param chronic,chronic.days chronic report rule passed to
 ##' \code{\link{bouts_of_illness}}; all reports remain in the denominator
 ##' @details
-##' Weeks start on Monday, as for \code{day.of.week} from
-##' \code{\link{merge_data}}, whatever the \code{lubridate.week.start}
-##' option.
+##' Weeks start on Monday.
 ##'
 ##' A bout is ongoing at entry when its start is before the participant's
 ##' first report. \code{exclude = "ongoing.at.entry"} uses the

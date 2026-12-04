@@ -1,6 +1,5 @@
-## Whether any of the columns is positive ("t" or 1) in each row. Missing
-## values count as not positive. The columns are compared directly, as a
-## matrix of text would pad numbers.
+## Whether any of the columns is positive ("t" or 1) in each row; missing
+## values are not positive.
 any_positive <- function(dt, columns) {
   positive <- vapply(columns, function(column) {
     as.character(dt[[column]]) %in% c("1", "t")
