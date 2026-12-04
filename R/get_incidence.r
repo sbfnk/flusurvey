@@ -22,6 +22,12 @@
 ##' \code{start.date} defaults to "earliest" in both
 ##' @param chronic,chronic.days chronic report rule passed to
 ##' \code{\link{bouts_of_illness}}; all reports remain in the denominator
+##' @param bouts optionally, bouts already built from \code{data} by
+##' \code{\link{bouts_of_illness}} with its default \code{symptomatic.only}
+##' and \code{daily.flags}. They are used as they are, so the bout arguments
+##' above (\code{start.date} to \code{chronic.days}) must then be left unset;
+##' \code{exclude} still applies. Building the bouts once and passing them to
+##' several calls avoids rebuilding them each time.
 ##' @details
 ##' Weeks start on Monday.
 ##'
@@ -44,6 +50,8 @@
 ##' dt <- extract_data(simulated_data, years = 2013:2014)
 ##' get_incidence(dt, incidence.columns = "ili", aggregation = "week")
 ##' get_incidence(dt, by = "agegroup")
+##' bouts <- bouts_of_illness(dt)
+##' get_incidence(dt, bouts = bouts, aggregation = "month")
 ##' @import data.table
 ##' @importFrom lubridate floor_date
 ##' @importFrom stats as.formula
@@ -64,8 +72,10 @@ get_incidence <- function(
   precedence = c("dates", "continuation", "report.date"),
   unresolved = c("fill", "missing"),
   chronic = c("none", "duration"),
-  chronic.days = NULL
+  chronic.days = NULL,
+  bouts = NULL
 ) {
+  if (!is.null(bouts)) check_prebuilt_bouts(bouts, match.call())
   exclude <- check_exclude(exclude)
   aggregation <- match.arg(aggregation)
   denominator <- match.arg(denominator)
@@ -74,16 +84,20 @@ get_incidence <- function(
   if (!is.null(by)) check_columns(data, by, "by")
 
   dt <- copy(data)
-  bouts <- bouts_of_illness(
-    data,
-    start.date = start.date,
-    missing.start = missing.start,
-    inverted.dates = inverted.dates,
-    precedence = precedence,
-    unresolved = unresolved,
-    chronic = chronic,
-    chronic.days = chronic.days
-  )
+  if (is.null(bouts)) {
+    bouts <- bouts_of_illness(
+      data,
+      start.date = start.date,
+      missing.start = missing.start,
+      inverted.dates = inverted.dates,
+      precedence = precedence,
+      unresolved = unresolved,
+      chronic = chronic,
+      chronic.days = chronic.days
+    )
+  } else {
+    bouts <- copy(bouts)
+  }
   bouts <- exclude_bouts(bouts, exclude)
   id_column <- grep("_id$", colnames(dt), value = TRUE)
   first_reports <- dt[, list(first.report = min(date)),
@@ -147,6 +161,21 @@ check_columns <- function(data, columns, arg) {
   if (length(missing_columns) > 0) {
     stop("`", arg, "` has columns that are not in the data: ",
          toString(missing_columns), ".", call. = FALSE)
+  }
+}
+
+check_prebuilt_bouts <- function(bouts, call) {
+  needed <- c("participant_id", "season", "symptoms.start.date", "min.date",
+              "max.date")
+  if (!is.data.frame(bouts) || !all(needed %in% colnames(bouts))) {
+    stop("`bouts` must be the output of `bouts_of_illness()`.", call. = FALSE)
+  }
+  bout_args <- c("start.date", "missing.start", "inverted.dates",
+                 "precedence", "unresolved", "chronic", "chronic.days")
+  given <- intersect(bout_args, names(call))
+  if (length(given) > 0) {
+    stop("`bouts` is already built, so ", toString(paste0("`", given, "`")),
+         " cannot be set.", call. = FALSE)
   }
 }
 
