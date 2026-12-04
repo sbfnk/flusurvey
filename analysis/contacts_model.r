@@ -5,8 +5,10 @@ library("brms")
 library("docopt")
 library("here")
 
+source(here("analysis", "setup.R"))
+
 options(mc.cores = parallel::detectCores())
-rstan_options(auto_write = TRUE)
+rstan::rstan_options(auto_write = TRUE)
 
 "Script for modelling flusurvey contact data.
 
@@ -23,14 +25,14 @@ if (!interactive()) {
   if (opts[["help"]])
   {
     print(opts)
-    exit()
+    quit(save = "no")
   }
 }
 
 type <- opts[["type"]]
 model <- opts[["model"]]
 
-contacts <- readRDS(here("res", "contacts_health.rds"))
+contacts <- readRDS(output_path("contacts_health.rds"))
 
 dt_back_contacts <- contacts %>%
     mutate(season_month = month(date) - 6,
@@ -74,4 +76,4 @@ options[["formula"]] <- as.formula(paste("contacts", formula, sep = "~"))
 
 fit <- do.call(brm, options)
 
-saveRDS(fit, here("res", paste0(type, "_", model, ".rds")))
+saveRDS(fit, output_path(paste0(type, "_", model, ".rds")))

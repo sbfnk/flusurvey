@@ -6,6 +6,9 @@ library('cowplot')
 library('stringi')
 library('scales')
 library('rethinking')
+library('here')
+
+source(here("analysis", "setup.R"))
 
 categorical_to_single <- function(dt, var) {
     categories <- levels(dt[[var]])[-1]
@@ -16,7 +19,7 @@ categorical_to_single <- function(dt, var) {
     return(dt)
 }
 
-dt <- extract_data("data/flusurvey_raw_2010_2018.rds", years=2012:2013)
+dt <- extract_data(survey_data_file(), years=2012:2013)
 
 bouts <- bouts_of_illness(dt) %>%
     filter(!is.na(ili))
@@ -238,11 +241,11 @@ saveRDS(list(random=random_model,
              individual=individual_model,
              variate=variate_model,
              variate_individual=variate_individual_model),
-        "ili_models.rds")
+        output_path("ili_models.rds"))
 
-ili_models <- readRDS("ili_models.rds")
+ili_models <- readRDS(output_path("ili_models.rds"))
 ct <- coeftab(ili_models$variate)
 pars <- grep("^b", rownames(ct@coefs), value = TRUE)
-png(paste0(type, "ili_model.png"))
+png(output_path("ili_model.png"))
 plot(ct, pars = pars, labels = "")
 dev.off()

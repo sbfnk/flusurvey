@@ -12,3 +12,10 @@
 
 # testthat scratch snapshots
 *.new.md
+
+# Survey responses and anything derived from them
+data/flusurvey_raw_*.rds
+data/contacts*.rds
+outputs/
+res/
+figures/

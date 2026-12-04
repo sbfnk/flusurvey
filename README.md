@@ -52,7 +52,7 @@ raw <- read_data(
 )
 ```
 
-`scripts/convert_data.r` does this for a directory of files named `<questionnaire>_<yy>.csv` and saves all seasons as a single file, `flusurvey_raw_<first year>_<last year>.rds`, in the working directory. The script is part of the repository and is not installed with the package: run it from a clone, after setting `dir` at its top to the directory that holds the files. Keep it out of version control. The `read_data()` example above and this script need the survey responses; the examples below use `simulated_data` instead.
+`scripts/convert_data.r` does this for a directory of files named `<questionnaire>_<yy>.csv` and saves all seasons as a single file, `flusurvey_raw_<first year>_<last year>.rds`, in that same directory. The script is part of the repository and is not installed with the package: run it from a clone, after setting `dir` at its top to the directory that holds the files. Keep the files outside the repository. The `read_data()` example above and this script need the survey responses; the examples below use `simulated_data` instead.
 
 `extract_data()` takes either a file saved by `scripts/convert_data.r` or a list of seasons such as `simulated_data`. It cleans each season with `merge_data()` and stacks the seasons into one table with a row per weekly report. A questionnaire that is missing from any of the requested seasons is dropped with a warning. Give the seasons as numbers in `years`.
 
@@ -101,7 +101,7 @@ evidence <- bout_evidence(dt)
 
 ## Analysis scripts
 
-The scripts in `analysis/` were written for particular studies over several years. They expect the data in different forms. Some read the combined data file, most of those under an earlier name such as `flusurvey_raw_2010_2018.rds`. The older ones read separate files for each season. The most recently updated are `contacts.R`, `contacts_health_analysis.R`, `contacts_model.r` and `ili_model.r`.
+The scripts in `analysis/` were written for particular studies. They read the combined data file named by the environment variable `FLUSURVEY_DATA` and write their results to the folder named by `FLUSURVEY_OUTPUT`, by default an `outputs` folder next to the data file, so that neither the survey responses nor anything derived from them is kept in the repository. `analysis/setup.R` sets up both paths. `contacts_model.r` fits models to the output of `contacts_health_analysis.R`, and `ili_model.r` needs the `rethinking` package.
 
 ## Licence
 
