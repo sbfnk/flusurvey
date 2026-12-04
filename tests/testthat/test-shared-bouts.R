@@ -421,3 +421,23 @@ test_that("a later onset answer cannot erase an earlier still-ill observation", 
                                    contact.date = as.Date("2013-01-05"))
   expect_equal(contact_illness(contact, symptoms)$current_symptoms, "symptoms")
 })
+
+test_that("chronic reports stay in the output outside any bout", {
+  x <- data.table::data.table(
+    participant_id = 1, season = "2012/13",
+    date = as.Date(c("2013-01-03", "2013-01-10", "2013-01-17")),
+    no.symptoms = factor(c("t", "f", "t")),
+    same = factor(NA, levels = c("yes", "no", "dont_know")),
+    symptoms.start.date = as.Date(c(NA, "2012-10-01", NA)),
+    symptoms.end.date = as.Date(c(NA, "2013-01-09", NA)),
+    symptoms.end.option = NA_character_
+  )
+  all.rows <- bouts_of_illness(x, symptomatic.only = FALSE)
+  res <- bouts_of_illness(x, symptomatic.only = FALSE, chronic = "duration",
+                          chronic.days = 28)
+  expect_equal(res$date, all.rows$date)
+  expect_equal(res$bout, c(NA_integer_, NA_integer_, NA_integer_))
+  expect_equal(as.character(res$no.symptoms), c("t", "f", "t"))
+  expect_equal(nrow(bouts_of_illness(x, chronic = "duration",
+                                     chronic.days = 28)), 0L)
+})

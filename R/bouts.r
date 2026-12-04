@@ -304,12 +304,19 @@ evidence_days <- function(reports) {
 reconstruct_bouts <- function(x, precedence = "dates", chronic = "none",
                               chronic.days = NULL) {
   dt <- copy(data.table(x))
-  dt <- dt[!chronic_reports(dt, chronic, chronic.days)]
+  is.chronic <- chronic_reports(dt, chronic, chronic.days)
   dt[, no.symptoms := factor(as.character(no.symptoms), levels = c("f", "t"))]
   if (!"same" %in% colnames(dt)) dt[, same := NA_character_]
+  ## chronic reports stay in the table, outside any bout
+  chronic.dt <- dt[is.chronic]
+  dt <- dt[!is.chronic]
+  setorderv(dt, c("participant_id", "season", "date"))
+  assign_bouts(dt, precedence)
+  if (nrow(chronic.dt) > 0) {
+    dt <- rbind(dt, chronic.dt, fill = TRUE)
+  }
   setorderv(dt, c("participant_id", "season", "date"))
   dt[, id := seq_len(.N)]
-  assign_bouts(dt, precedence)
 
   dt
 }
@@ -467,7 +474,8 @@ expand_to_days <- function(dt, daily.flags, report.flags, flag.columns) {
 ##' @param chronic Rule for chronic-only reports: "none" applies no rule;
 ##' "duration" excludes symptomatic reports with a valid interval longer
 ##' than \code{chronic.days} days from bout reconstruction. Duration alone
-##' does not establish that symptoms are chronic.
+##' does not establish that symptoms are chronic. Excluded reports remain in
+##' the output with no bout when \code{symptomatic.only = FALSE}.
 ##' @param chronic.days Number of days beyond which a report is excluded when
 ##' \code{chronic = "duration"}.
 ##' @param precedence how a report joins the previous bout. A report answered

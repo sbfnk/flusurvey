@@ -56,7 +56,8 @@ its end with the last report date, or leave it "missing"}
 \item{chronic}{Rule for chronic-only reports: "none" applies no rule;
 "duration" excludes symptomatic reports with a valid interval longer
 than \code{chronic.days} days from bout reconstruction. Duration alone
-does not establish that symptoms are chronic.}
+does not establish that symptoms are chronic. Excluded reports remain in
+the output with no bout when \code{symptomatic.only = FALSE}.}
 
 \item{chronic.days}{Number of days beyond which a report is excluded when
 \code{chronic = "duration"}.}
