@@ -3,7 +3,7 @@
 ##' This extracts flusurvey data for a given number of surveys and years (all by
 ##' default). If \code{join} is TRUE, the season of each year comes from its
 ##' name. The function warns if most reports of a year are dated outside
-##' November to April of that season.
+##' 1 November to 1 April of that season (the window \code{limit.season} uses).
 ##' @param data either a (named) list of (annual, named) lists of surveys, or
 ##' (much easier) a filename that contains said list.
 ##' @param surveys the surveys to extract (e.g., "background", "symptom",

@@ -34,7 +34,7 @@ a data.table (if \code{join} is TRUE) or a list of data.tables (if
 This extracts flusurvey data for a given number of surveys and years (all by
 default). If \code{join} is TRUE, the season of each year is taken from its
 name, and a warning is given when most of its reports are dated outside
-November to April of that season.
+1 November to 1 April of that season (the window \code{limit.season} uses).
 }
 \examples{
 dt <- extract_data(simulated_data, years = 2013:2014)
