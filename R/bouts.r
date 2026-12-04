@@ -35,8 +35,6 @@ merge_onset <- function(x) {
   if (length(found) == 0) NA_character_ else found[1]
 }
 
-## The bout functions need the participant and season columns that
-## extract_data() adds; the output of merge_data() has neither.
 check_bout_columns <- function(x) {
   missing <- setdiff(c("participant_id", "season"), colnames(x))
   if (length(missing) > 0) {
