@@ -300,3 +300,17 @@ test_that("the flag compares bands by their limits in every coding", {
                  rep(c(TRUE, FALSE), c(4, 1)), info = coding)
   }
 })
+
+test_that("extract_data warns when a year holds the reports of another season", {
+  data_2013 <- simulated_data[["2013"]]
+  swapped <- list(`2013` = data_2013, `2014` = data_2013)
+  expect_warning(
+    extract_data(swapped, surveys = c("background", "symptom")),
+    "2014.*2013/14"
+  )
+  expect_no_warning(
+    extract_data(
+      simulated_data, years = 2013:2014, surveys = c("background", "symptom")
+    )
+  )
+})

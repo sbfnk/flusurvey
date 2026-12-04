@@ -30,7 +30,7 @@ test_that("contact extraction retains reports outside the influenza season", {
   data[["background"]][, date := as.Date("2013-10-01")]
   call[[2]] <- quote(list(`2013` = data))
   call[["years"]] <- 2013L
-  result <- eval(call)
+  result <- suppressWarnings(eval(call))
   expect_equal(sort(result$date), as.Date(c("2013-10-31", "2014-01-15", "2014-04-02")))
 })
 

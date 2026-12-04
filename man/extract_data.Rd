@@ -32,7 +32,9 @@ a data.table (if \code{join} is TRUE) or a list of data.tables (if
 }
 \description{
 This extracts flusurvey data for a given number of surveys and years (all by
-default).
+default). If \code{join} is TRUE, the season of each year is taken from its
+name, and a warning is given when most of its reports are dated outside
+November to April of that season.
 }
 \examples{
 dt <- extract_data(simulated_data, years = 2013:2014)
