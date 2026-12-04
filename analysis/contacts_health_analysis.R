@@ -9,48 +9,36 @@ library("here")
 
 source(here("analysis", "setup.R"))
 
-dt_symptoms <- extract_data(
-  survey_data_file(),
-  years = 2012:2013,
-  surveys = "symptom"
-)
 dt_back_symptoms <- extract_data(
   survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "symptom")
 )
+## Contacts and symptom reports for the illness status are read as in
+## contacts.R.
 dt_contacts <- extract_data(
   survey_data_file(),
   years = 2012:2013,
-  surveys = c("background", "contact")
+  surveys = c("background", "contact"),
+  clean = c(
+    "remove.first", "remove.bad.symptom.dates", "remove.bad.health.scores",
+    "remove.postcodes", "n.reports", "unsuccessful.join", "only.symptoms"
+  )
+)
+dt_symptoms <- extract_data(
+  survey_data_file(),
+  years = 2012:2013,
+  surveys = c("background", "symptom"),
+  clean = "remove.bad.symptom.dates"
 )
 
-bouts <- bouts_of_illness(dt_symptoms, symptomatic.only = FALSE)
-
-bouts[, health.status := ifelse(is.na(bout), "healthy", "ill")]
-bouts[health.status == "ill", date := symptoms.start.date]
-bouts[, order := 1]
-
-## check all contact reports for symptoms
-bouts_end <- copy(bouts)
-bouts_end <- bouts_end[!is.na(bout)]
-bouts_end[is.na(symptoms.end.date), symptoms.end.date := date]
-bouts_end[, date := symptoms.end.date]
-bouts_end[, health.status := "healthy"]
-bouts_end[, order := 2]
-
-db <- rbindlist(list(bouts, bouts_end))
-db[, health.status := factor(health.status, levels = c("ill", "healthy"))]
-
-setkey(db, season, global_id, date, order)
-setkey(dt_contacts, season, global_id, date)
-
-joined <- db[dt_contacts, roll = TRUE]
-## ill is if any ill status on the day
-setkey(joined, season, global_id, date, health.status)
-joined <- unique(joined, by = c("season", "global_id", "date"))
-joined <- joined[!is.na(health.status)]
-joined[, order := NULL]
+## Contact days outside follow-up have an unknown status and are dropped.
+joined <- contact_illness(dt_contacts, dt_symptoms, healthy = "follow-up")
+joined <- joined[!is.na(current_symptoms)]
+joined[, health.status := factor(
+  ifelse(current_symptoms == "symptoms", "ill", "healthy"),
+  levels = c("ill", "healthy")
+)]
 
 dt_inc <- get_incidence(dt_back_symptoms, incidence.columns = "ili.symptoms")
 setnames(dt_inc, "week", "date")
