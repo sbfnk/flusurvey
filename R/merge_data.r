@@ -107,7 +107,7 @@
 ##' @import data.table
 ##' @importFrom lubridate interval years
 ##' @importFrom plyr revalue
-##' @importFrom stats runif
+##' @importFrom stats runif setNames
 ##' @export
 merge_data <- function(
   data,

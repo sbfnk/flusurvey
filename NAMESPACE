@@ -20,6 +20,7 @@ importFrom(stats,
   as.formula,
   median,
   na.omit,
-  runif
+  runif,
+  setNames
 )
 importFrom(utils,read.csv)
