@@ -32,8 +32,8 @@ ili <- contacts |>
     age = as.numeric(scale(age)),
     conversational = as.numeric(scale(conversational)),
     physical = as.numeric(scale(physical)),
-    month = factor(month),
-    day.of.week = factor(day.of.week)
+    month = factor(format(contact.date, "%m")),
+    day.of.week = factor(contact.day.of.week)
   ) |>
   select(
     participant_id, ili, age, gender, month, day.of.week, nb.household,
