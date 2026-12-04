@@ -31,5 +31,8 @@ for (year in years) {
 }
 
 saveRDS(
-  data, file = paste0("flusurvey_raw_", min(years), "_", max(years), ".rds")
+  data,
+  file = file.path(
+    dir, paste0("flusurvey_raw_", min(years), "_", max(years), ".rds")
+  )
 )
