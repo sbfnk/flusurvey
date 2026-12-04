@@ -36,9 +36,9 @@ merge_onset <- function(x) {
 }
 
 check_bout_columns <- function(x) {
-  missing <- setdiff(c("participant_id", "season"), colnames(x))
-  if (length(missing) > 0) {
-    stop("`x` needs the column(s) ", paste0("'", missing, "'", collapse = ", "),
+  absent <- setdiff(c("participant_id", "season"), colnames(x))
+  if (length(absent) > 0) {
+    stop("`x` needs the column(s) ", paste0("'", absent, "'", collapse = ", "),
          ", which extract_data() adds; merge_data() does not.", call. = FALSE)
   }
 }
