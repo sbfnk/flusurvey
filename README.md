@@ -101,7 +101,7 @@ evidence <- bout_evidence(dt)
 
 ## Analysis scripts
 
-The scripts in `analysis/` were written for particular studies. They read the combined data file named by the environment variable `FLUSURVEY_DATA` and write their results to the folder named by `FLUSURVEY_OUTPUT`, by default an `outputs` folder next to the data file, so that neither the survey responses nor anything derived from them is kept in the repository. `analysis/setup.R` sets up both paths. `contacts_model.r` fits models to the output of `contacts_health_analysis.R`, and `ili_model.r` needs the `rethinking` package.
+The scripts in `analysis/` were written for particular studies. They read the combined data file named by the environment variable `FLUSURVEY_DATA` and write their results to the folder named by `FLUSURVEY_OUTPUT`, by default an `outputs` folder next to the data file, so that neither the survey responses nor anything derived from them is kept in the repository. `analysis/setup.R` sets up both paths. `contacts_model.r` fits models to the output of `contacts_health_analysis.R`, and `ili_model.r` needs `brms`.
 
 ## Licence
 
