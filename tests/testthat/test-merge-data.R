@@ -300,3 +300,19 @@ test_that("the flag compares bands by their limits in every coding", {
                  rep(c(TRUE, FALSE), c(4, 1)), info = coding)
   }
 })
+
+test_that("contact totals are missing when any of their cells is", {
+  contact <- data.table::copy(simulated_data[["2013"]][["contact"]][1:2])
+  counts <- grep("^(conversational|physical)\\.", colnames(contact))
+  contact[, `:=`(global_id = "a", date = as.Date("2013-11-01") + 0:1)]
+  contact[, (counts) := 1L]
+  contact[1, "conversational.work.19-44" := NA_integer_]
+  result <- merge_data(list(contact = contact), clean = character(0))
+  expect_equal(result$contact.cells.missing, c(1L, 0L))
+  expect_true(is.na(result$conversational[1]))
+  expect_true(is.na(result$conversational.work[1]))
+  expect_true(is.na(result[["conversational.19-44"]][1]))
+  expect_false(is.na(result$conversational.home[1]))
+  expect_false(is.na(result$physical[1]))
+  expect_equal(result$conversational[2], length(grep("^conversational\\.", colnames(contact))))
+})

@@ -91,6 +91,12 @@
 ##' by the limits of the bands. An open conversational band is never flagged.
 ##' The counts themselves are not changed.
 ##'
+##' A blank cell of the contact grid is an unanswered question, not a zero. A
+##' total is \code{NA} if any cell it sums is \code{NA}, and
+##' \code{contact.cells.missing} gives the number of \code{NA} cells of each
+##' report, so that partly answered reports can be kept or dropped as the
+##' analysis requires.
+##'
 ##' If the background survey is included, \code{self} records who filled in the
 ##' report: "self", "household_member" or "someone_else".
 ##' @author seb
@@ -680,7 +686,8 @@ resolve_contact_bands <- function(limits, bands, top.band) {
 }
 
 ## Adds the number of contacts by type, by type and setting, and by type and
-## age group.
+## age group, each missing if any of its cells is, and the number of missing
+## cells of the report.
 add_contact_totals <- function(dt, types, contact_columns) {
   settings <-
     unique(sub("^.*\\.([^.]*)\\..*$", "\\1", contact_columns))
@@ -711,10 +718,12 @@ add_contact_totals <- function(dt, types, contact_columns) {
 
   for (column_name in names(columns)) {
     dt[,
-      paste(column_name) := as.integer(rowSums(.SD, na.rm = TRUE)) *
-        ifelse(rowSums(is.na(.SD)) == ncol(.SD), NA, 1L),
+      paste(column_name) := as.integer(rowSums(.SD)),
       .SDcols = columns[[column_name]]
     ]
   }
+  dt[, contact.cells.missing := as.integer(rowSums(is.na(.SD))),
+    .SDcols = contact_columns
+  ]
   invisible(dt)
 }
