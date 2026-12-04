@@ -307,14 +307,11 @@ reconstruct_bouts <- function(x, precedence = "dates", chronic = "none",
   is.chronic <- chronic_reports(dt, chronic, chronic.days)
   dt[, no.symptoms := factor(as.character(no.symptoms), levels = c("f", "t"))]
   if (!"same" %in% colnames(dt)) dt[, same := NA_character_]
-  ## chronic reports stay in the table, outside any bout
   chronic.dt <- dt[is.chronic]
   dt <- dt[!is.chronic]
   setorderv(dt, c("participant_id", "season", "date"))
   assign_bouts(dt, precedence)
-  if (nrow(chronic.dt) > 0) {
-    dt <- rbind(dt, chronic.dt, fill = TRUE)
-  }
+  dt <- rbind(dt, chronic.dt, fill = TRUE)
   setorderv(dt, c("participant_id", "season", "date"))
   dt[, id := seq_len(.N)]
 
