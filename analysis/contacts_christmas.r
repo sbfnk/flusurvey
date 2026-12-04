@@ -38,7 +38,7 @@ for (addon in c("", "_65")) {
     geom_boxplot(outlier.shape = NA) +
     stat_summary(fun = mean, geom = "point", position = position_dodge(width = 0.75)) +
     ylab("Number of contacts") +
-    ylim(c(0, 10)) +
+    coord_cartesian(ylim = c(0, 10)) +
     xlab("Start of week") +
     facet_wrap(~ agegroup) +
     theme_minimal() +
@@ -66,10 +66,9 @@ for (addon in c("", "_65")) {
     select(agegroup, location, ratio) %>%
     unnest(ratio) %>%
     group_by(agegroup, location) %>%
-    summarise(ratio = quantile(ratio[!is.na(ratio)],
-                               c(0.05, 0.25, 0.5, 0.75, 0.95)),
-              q = c(0.05, 0.25, 0.5, 0.75, 0.95),
-              .groups = "drop") %>%
+    reframe(ratio = quantile(ratio[!is.na(ratio)],
+                             c(0.05, 0.25, 0.5, 0.75, 0.95)),
+            q = c(0.05, 0.25, 0.5, 0.75, 0.95)) %>%
     pivot_wider(names_from = "q", values_from = "ratio")
 
   p <- ggplot(ratios, aes(x = agegroup, colour = location, y = `0.5`)) +
