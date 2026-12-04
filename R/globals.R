@@ -25,6 +25,7 @@ utils::globalVariables(c(
   "birthmonth",
   "birthyear",
   "bout",
+  "bout.group",
   "contact.date",
   "contact.day.of.week",
   "day",
@@ -100,7 +101,6 @@ utils::globalVariables(c(
   "previous.no.symptoms",
   "region",
   "reported_healthy",
-  "regions",
   "resp.symptoms",
   "ari.symptoms",
   "same",
@@ -113,6 +113,5 @@ utils::globalVariables(c(
   "symptoms.suddenly",
   "timestamp",
   "type",
-  "urban_rural",
   "what.do.you.think"
 ))

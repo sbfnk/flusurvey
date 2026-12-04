@@ -473,9 +473,9 @@ add_living_with_children <- function(dt) {
 
 ## clean postcodes and add regional and urban/rural information
 add_postcode_regions <- function(dt) {
-  urban_rural_data <- copy(urban_rural)
+  urban_rural_data <- copy(flusurvey::urban_rural)
   urban_rural_names <- colnames(urban_rural_data)
-  regions_data <- copy(regions)
+  regions_data <- copy(flusurvey::regions)
   regions_data[region == "M99999999", region := "Isle of Man"]
   regions_names <- colnames(regions_data)
   for (col in grep("postcode$", colnames(dt), value = TRUE)) {
