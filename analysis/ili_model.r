@@ -7,9 +7,6 @@ source(here("analysis", "setup.R"))
 
 options(mc.cores = 4)
 
-## Contacts and illness are linked by contact_illness(), which classifies each
-## contact day against the bouts of illness reconstructed from all symptom
-## reports, as in contacts.R.
 dt_back_contacts <- extract_data(
   survey_data_file(),
   years = 2012:2013,
@@ -27,7 +24,6 @@ dt_symptoms <- extract_data(
 )
 contacts <- contact_illness(dt_back_contacts, dt_symptoms)
 
-## One row per contact day with known illness status
 ili <- contacts |>
   as.data.frame() |>
   filter(!is.na(current_ili), !is.na(age)) |>
