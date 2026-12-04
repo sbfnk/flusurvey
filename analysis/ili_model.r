@@ -40,8 +40,8 @@ ili <- contacts |>
   )
 colnames(ili) <- gsub("\\.", "_", colnames(ili))
 
-# brm drops incomplete rows per model, so keep only complete rows to fit every
-# model to the same data and make them comparable
+# brm drops incomplete rows separately for each model. Keep only complete rows
+# so that all models are fitted to the same data and can be compared.
 n_before <- nrow(ili)
 ili <- ili[complete.cases(ili), ]
 message(n_before - nrow(ili), " of ", n_before, " contact days dropped for missing covariates")
@@ -54,7 +54,7 @@ variates <- c(
 )
 
 fit_ili <- function(terms) {
-  # normal(0, 1) on the intercept; the same on coefficients where there are any
+  # normal(0, 1) prior on the intercept, and on the coefficients if the model has any
   prior <- set_prior("normal(0, 1)", class = "Intercept")
   if (any(!grepl("|", terms, fixed = TRUE) & terms != "1")) {
     prior <- prior + set_prior("normal(0, 1)", class = "b")
