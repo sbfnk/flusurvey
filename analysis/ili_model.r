@@ -11,10 +11,7 @@ dt_back_contacts <- extract_data(
   survey_data_file(),
   years = 2012:2013,
   surveys = c("background", "contact"),
-  clean = c(
-    "remove.first", "remove.bad.symptom.dates", "remove.bad.health.scores",
-    "remove.postcodes", "n.reports", "unsuccessful.join", "only.symptoms"
-  )
+  clean = "unsuccessful.join"
 )
 dt_symptoms <- extract_data(
   survey_data_file(),
