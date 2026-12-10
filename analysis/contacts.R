@@ -1,7 +1,6 @@
 library("flusurvey")
 library("tidyr")
 library("dplyr")
-library("cowplot")
 library("stringi")
 library("scales")
 library("lubridate")
