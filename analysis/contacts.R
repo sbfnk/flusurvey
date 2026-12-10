@@ -70,13 +70,13 @@ for (type in c("conversational", "physical")) {
                  breaks = date_breaks("1 year"), labels = date_format("%Y")) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     theme(legend.position = "none")
-  save_plot(
+  ggsave(
     output_path(paste0("example_users_", type, ".pdf")), p,
-    base_aspect_ratio = 2
+    width = 7.42, height = 3.71
   )
-  save_plot(
+  ggsave(
     output_path(paste0("example_users_", type, ".png")), p,
-    base_aspect_ratio = 2
+    width = 7.42, height = 3.71
   )
 
   means <- contacts |>
@@ -99,8 +99,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(xlim = c(0, 25)) +
     scale_y_continuous("Number of surveys") +
     scale_x_continuous("Mean number of contacts")
-  save_plot(output_path(paste0(type, "_dist.pdf")), p)
-  save_plot(output_path(paste0(type, "_dist.png")), p)
+  ggsave(output_path(paste0(type, "_dist.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_dist.png")), p, width = 6, height = 3.71)
 
   max_contacts <-
     min(
@@ -140,8 +140,8 @@ for (type in c("conversational", "physical")) {
     scale_x_continuous("Mean (log-scale)") +
     scale_y_continuous("Variance (log-scale)") +
     ggtitle(paste0("Number of ", type, " contacts"))
-  save_plot(output_path(paste0(type, "_contacts_mean_var.pdf")), p)
-  save_plot(output_path(paste0(type, "_contacts_mean_var.png")), p)
+  ggsave(output_path(paste0(type, "_contacts_mean_var.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_contacts_mean_var.png")), p, width = 6, height = 3.71)
 
   ## contact with respect to background
   bg_means <- contacts |>
@@ -185,8 +185,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("Age group")
-  save_plot(output_path(paste0(type, "_age.pdf")), p)
-  save_plot(output_path(paste0(type, "_age.png")), p)
+  ggsave(output_path(paste0(type, "_age.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_age.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -199,8 +199,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("Age group") +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_age_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_age_setting.png")), p)
+  ggsave(output_path(paste0(type, "_age_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_age_setting.png")), p, width = 6, height = 3.71)
 
   ## education
   p <- ggplot(
@@ -215,8 +215,8 @@ for (type in c("conversational", "physical")) {
       "Highest education level",
       labels = c("None", "GCSE", "A-levels", "BSc", "MSc", "Student")
     )
-  save_plot(output_path(paste0(type, "_education.pdf")), p)
-  save_plot(output_path(paste0(type, "_education.png")), p)
+  ggsave(output_path(paste0(type, "_education.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_education.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -232,8 +232,8 @@ for (type in c("conversational", "physical")) {
     ) +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_education_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_education_setting.png")), p)
+  ggsave(output_path(paste0(type, "_education_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_education_setting.png")), p, width = 6, height = 3.71)
 
   ## students
   p <- ggplot(
@@ -245,8 +245,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("In education", labels = c("No", "Yes"))
-  save_plot(output_path(paste0(type, "_students.pdf")), p)
-  save_plot(output_path(paste0(type, "_students.png")), p)
+  ggsave(output_path(paste0(type, "_students.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_students.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -259,8 +259,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("In education", labels = c("No", "Yes")) +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_students_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_students_setting.png")), p)
+  ggsave(output_path(paste0(type, "_students_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_students_setting.png")), p, width = 6, height = 3.71)
 
   ## rural/urban? postcode?
   p <- ggplot(
@@ -272,8 +272,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("Settlement type")
-  save_plot(output_path(paste0(type, "_settlement.pdf")), p)
-  save_plot(output_path(paste0(type, "_settlement.png")), p)
+  ggsave(output_path(paste0(type, "_settlement.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_settlement.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -286,8 +286,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("Settlement type") +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_settlement_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_settlement_setting.png")), p)
+  ggsave(output_path(paste0(type, "_settlement_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_settlement_setting.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_means |>
@@ -298,8 +298,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("Work settlement type")
-  save_plot(output_path(paste0(type, "_work_settlement.pdf")), p)
-  save_plot(output_path(paste0(type, "_work_settlement.png")), p)
+  ggsave(output_path(paste0(type, "_work_settlement.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_work_settlement.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -312,8 +312,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("Work settlement type") +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_work_settlement_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_work_settlement_setting.png")), p)
+  ggsave(output_path(paste0(type, "_work_settlement_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_work_settlement_setting.png")), p, width = 6, height = 3.71)
 
   ## main activity
   p <- ggplot(
@@ -339,8 +339,8 @@ for (type in c("conversational", "physical")) {
       )
     ) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
-  save_plot(output_path(paste0(type, "_main_activity.pdf")), p)
-  save_plot(output_path(paste0(type, "_main_activity.png")), p)
+  ggsave(output_path(paste0(type, "_main_activity.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_main_activity.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -367,8 +367,8 @@ for (type in c("conversational", "physical")) {
     theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)) +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_main_activity_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_main_activity_setting.png")), p)
+  ggsave(output_path(paste0(type, "_main_activity_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_main_activity_setting.png")), p, width = 6, height = 3.71)
 
   ## occupation
   p <- ggplot(
@@ -388,8 +388,8 @@ for (type in c("conversational", "physical")) {
       )
     ) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
-  save_plot(output_path(paste0(type, "_occupation.pdf")), p)
-  save_plot(output_path(paste0(type, "_occupation.png")), p)
+  ggsave(output_path(paste0(type, "_occupation.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_occupation.png")), p, width = 6, height = 3.71)
 
   ## household size?
   bg_means <- bg_means |>
@@ -413,8 +413,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("Household size")
-  save_plot(output_path(paste0(type, "_hh_size.pdf")), p)
-  save_plot(output_path(paste0(type, "_hh_size.png")), p)
+  ggsave(output_path(paste0(type, "_hh_size.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_hh_size.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(bg_type_means, aes(x = hh_group, y = mean, color = setting)) +
     geom_boxplot() +
@@ -423,8 +423,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("Household size") +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_hh_size_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_hh_size_setting.png")), p)
+  ggsave(output_path(paste0(type, "_hh_size_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_hh_size_setting.png")), p, width = 6, height = 3.71)
 
   bg_means <- bg_means |>
     mutate(
@@ -452,8 +452,8 @@ for (type in c("conversational", "physical")) {
     coord_cartesian(ylim = c(0, max_y)) +
     scale_y_continuous(paste0("Number of ", type, " contacts")) +
     scale_x_discrete("Number of children in the household")
-  save_plot(output_path(paste0(type, "_hh_size_children.pdf")), p)
-  save_plot(output_path(paste0(type, "_hh_size_children.png")), p)
+  ggsave(output_path(paste0(type, "_hh_size_children.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_hh_size_children.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means,
@@ -465,8 +465,8 @@ for (type in c("conversational", "physical")) {
     scale_x_discrete("Number of children in the household") +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_hh_size_children_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_hh_size_children_setting.png")), p)
+  ggsave(output_path(paste0(type, "_hh_size_children_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_hh_size_children_setting.png")), p, width = 6, height = 3.71)
 
   ## regional differences
   p <- ggplot(
@@ -481,8 +481,8 @@ for (type in c("conversational", "physical")) {
       "Country",
       labels = stri_trans_totitle(gsub("_", " ", levels(bg_means$country)))
     )
-  save_plot(output_path(paste0(type, "_country.pdf")), p)
-  save_plot(output_path(paste0(type, "_country.png")), p)
+  ggsave(output_path(paste0(type, "_country.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_country.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -498,8 +498,8 @@ for (type in c("conversational", "physical")) {
     ) +
     scale_color_brewer("", palette = "Set1") +
     theme(legend.position = "top")
-  save_plot(output_path(paste0(type, "_country_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_country_setting.png")), p)
+  ggsave(output_path(paste0(type, "_country_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_country_setting.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_means |>
@@ -514,8 +514,8 @@ for (type in c("conversational", "physical")) {
       labels = stri_trans_totitle(gsub("_", " ", levels(bg_means$region)))
     ) +
     theme(axis.text.x = element_text(angle = 45,hjust = 1,vjust = 1))
-  save_plot(output_path(paste0(type, "_region.pdf")), p)
-  save_plot(output_path(paste0(type, "_region.png")), p)
+  ggsave(output_path(paste0(type, "_region.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_region.png")), p, width = 6, height = 3.71)
 
   p <- ggplot(
     bg_type_means |>
@@ -534,8 +534,8 @@ for (type in c("conversational", "physical")) {
       legend.position = "top"
     ) +
     scale_color_brewer("", palette = "Set1")
-  save_plot(output_path(paste0(type, "_region_setting.pdf")), p)
-  save_plot(output_path(paste0(type, "_region_setting.png")), p)
+  ggsave(output_path(paste0(type, "_region_setting.pdf")), p, width = 6, height = 3.71)
+  ggsave(output_path(paste0(type, "_region_setting.png")), p, width = 6, height = 3.71)
 }
 
 means <- contacts |>
@@ -559,5 +559,5 @@ p <- ggplot(means, aes(x = contacts, fill = type)) +
   scale_y_continuous("Number of surveys") +
   scale_x_continuous("Mean number of contacts") +
   theme(legend.position = "bottom")
-save_plot(output_path("contact_dist.pdf"), p)
-save_plot(output_path("contact_dist.png"), p)
+ggsave(output_path("contact_dist.pdf"), p, width = 6, height = 3.71)
+ggsave(output_path("contact_dist.png"), p, width = 6, height = 3.71)
