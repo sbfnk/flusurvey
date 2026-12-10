@@ -35,9 +35,7 @@ model <- opts[["model"]]
 contacts <- readRDS(output_path("contacts_health.rds"))
 
 dt_back_contacts <- contacts %>%
-    mutate(season_month = month(date) - 6,
-           month_name = as.character(month(date, label=TRUE, abbr=FALSE))) %>%
-    mutate(season_month = if_else(season_month > 0, season_month, season_month + 12)) %>%
+    mutate(month_name = as.character(month(date, label=TRUE, abbr=FALSE))) %>%
     mutate(weekday=(contact.day.of.week %in% 1:5))
 
 colnames(dt_back_contacts) <- gsub("\\.", "_", colnames(dt_back_contacts))
@@ -60,7 +58,7 @@ options <- list(
   iter=4000
 )
 
-variables <- c("agegroup", "weekday", "season_month", "month_name", "gender", "nb_household", "nb_household_children", "main_activity", "occupation", "highest_education", "incidence", "current_symptoms", "incidence:current_symptoms", "urban_rural", "work_urban_rural", "enclosed_indoor_space", "public_transport")
+variables <- c("agegroup", "weekday", "month_name", "gender", "nb_household", "nb_household_children", "main_activity", "occupation", "highest_education", "incidence", "current_symptoms", "incidence:current_symptoms", "urban_rural", "work_urban_rural", "enclosed_indoor_space", "public_transport")
 
 if (model=="random") {
   formula <- 1
