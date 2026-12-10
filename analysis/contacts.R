@@ -60,7 +60,7 @@ for (type in c("conversational", "physical")) {
   p <- ggplot(
     contacts |>
     filter(participant_id %in% max_people),
-    aes_string(x = "date", y = type, group = "season")
+    aes(x = date, y = .data[[type]], group = season)
   ) +
     geom_point() +
     geom_line() +
