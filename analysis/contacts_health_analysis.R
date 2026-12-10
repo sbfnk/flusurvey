@@ -45,12 +45,12 @@ setkey(inc, season, date)
 setkey(joined, season, date)
 
 dc <- inc[joined, roll = TRUE]
-dc[, week := floor_date(date, "week")]
+dc[, week := floor_date(date, "week", week_start = 1)]
 dc[, month := floor_date(date, "month")]
 
 contacts <- dc |>
   mutate(
-    week = floor_date(date, "week"),
+    week = floor_date(date, "week", week_start = 1),
     month = floor_date(date, "month")
   )
 
