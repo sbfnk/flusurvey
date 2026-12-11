@@ -40,11 +40,8 @@ ili <- contacts |>
   )
 colnames(ili) <- gsub("\\.", "_", colnames(ili))
 
-# Occupation is only asked of people in work, and work location of people in
-# work or education. Those not asked are put at the reference level, so that
-# their contact days are kept and main activity carries the difference; a
-# separate "not asked" level would be determined by main activity, and the
-# model could not tell the two apart.
+# Occupation and work location are not asked of everyone; set those not asked
+# to the reference level.
 working <- c(
   "paid_employment_full_time", "paid_employment_part_time", "self_employed"
 )
