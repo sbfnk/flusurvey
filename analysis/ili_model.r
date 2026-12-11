@@ -40,6 +40,22 @@ ili <- contacts |>
   )
 colnames(ili) <- gsub("\\.", "_", colnames(ili))
 
+# Only some participants are asked about occupation and work location. Set the
+# others to the reference level.
+working <- c(
+  "paid_employment_full_time", "paid_employment_part_time", "self_employed"
+)
+ili <- ili |>
+  mutate(
+    occupation = replace(
+      occupation, !(main_activity %in% working), levels(occupation)[1]
+    ),
+    work_urban_rural = replace(
+      work_urban_rural, !(main_activity %in% c(working, "school")),
+      levels(work_urban_rural)[1]
+    )
+  )
+
 # brm drops incomplete rows separately for each model. Keep only complete rows
 # so that all models are fitted to the same data and can be compared.
 n_before <- nrow(ili)
