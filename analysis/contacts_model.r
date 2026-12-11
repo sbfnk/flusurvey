@@ -36,7 +36,9 @@ contacts <- readRDS(output_path("contacts_health.rds"))
 
 dt_back_contacts <- contacts %>%
     mutate(month_name = as.character(month(date, label=TRUE, abbr=FALSE))) %>%
-    mutate(weekday=(contact.day.of.week %in% 1:5))
+    mutate(weekday=(contact.day.of.week %in% 1:5)) %>%
+    ## in per cent, so that the prior on the coefficients is wide on its scale
+    mutate(incidence = 100 * incidence)
 
 colnames(dt_back_contacts) <- gsub("\\.", "_", colnames(dt_back_contacts))
 
