@@ -40,6 +40,25 @@ ili <- contacts |>
   )
 colnames(ili) <- gsub("\\.", "_", colnames(ili))
 
+# Occupation is only asked of people in work, and work location of people in
+# work or education. Those not asked are put at the reference level, so that
+# their contact days are kept and main activity carries the difference; a
+# separate "not asked" level would be determined by main activity, and the
+# model could not tell the two apart.
+working <- c(
+  "paid_employment_full_time", "paid_employment_part_time", "self_employed"
+)
+ili <- ili |>
+  mutate(
+    occupation = replace(
+      occupation, !(main_activity %in% working), levels(occupation)[1]
+    ),
+    work_urban_rural = replace(
+      work_urban_rural, !(main_activity %in% c(working, "school")),
+      levels(work_urban_rural)[1]
+    )
+  )
+
 # brm drops incomplete rows separately for each model. Keep only complete rows
 # so that all models are fitted to the same data and can be compared.
 n_before <- nrow(ili)
