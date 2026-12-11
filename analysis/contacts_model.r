@@ -72,6 +72,12 @@ if (model=="random") {
 
 options[["formula"]] <- as.formula(paste("contacts", formula, sep = "~"))
 
+## Under a flat prior, a covariate level whose few rows all report no contacts
+## has no finite estimate, and the sampler diverges
+if (model != "random") {
+  options[["prior"]] <- prior(normal(0, 5), class = "b")
+}
+
 fit <- do.call(brm, options)
 
 saveRDS(fit, output_path(paste0(type, "_", model, ".rds")))
