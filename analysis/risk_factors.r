@@ -8,7 +8,14 @@ source(here("analysis", "setup.R"))
 create <- !file.exists(output_path("bouts_risk_factors.rds"))
 
 if (create) {
-  dt <- extract_data(survey_data_file(), years=2012:2020, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
+  ## extract_data() drops a questionnaire missing from any requested season,
+  ## so only the seasons with both questionnaires are requested
+  seasons <- readRDS(survey_data_file())
+  complete <- vapply(
+    seasons, function(x) all(c("background", "symptom") %in% names(x)), logical(1)
+  )
+  years <- intersect(2012:2020, as.integer(names(seasons)[complete]))
+  dt <- extract_data(seasons, years=years, surveys=c("background", "symptom"), clean = c("remove.first", "limit.season", "n.reports", "unsuccessful.join", "only.symptoms"))
 
   bouts <- bouts_of_illness(dt, symptomatic.only=FALSE)
   saveRDS(bouts, output_path("bouts_risk_factors.rds"))

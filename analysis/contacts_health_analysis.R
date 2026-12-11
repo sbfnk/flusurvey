@@ -45,12 +45,12 @@ setkey(inc, season, date)
 setkey(joined, season, date)
 
 dc <- inc[joined, roll = TRUE]
-dc[, week := floor_date(date, "week")]
+dc[, week := floor_date(date, "week", week_start = 1)]
 dc[, month := floor_date(date, "month")]
 
 contacts <- dc |>
   mutate(
-    week = floor_date(date, "week"),
+    week = floor_date(date, "week", week_start = 1),
     month = floor_date(date, "month")
   )
 
@@ -87,7 +87,7 @@ p <- ggplot(hvsw, aes(x = healthy, y = ill)) +
   geom_point() +
   geom_smooth(method = "lm") +
   theme_cowplot()
-save_plot(output_path("dc_vs_dc_mean.pdf"), p)
+ggsave(output_path("dc_vs_dc_mean.pdf"), p, width = 6, height = 3.71)
 
 s <- stats::lm(formula = ill ~ healthy, data = hvsw)
 print(confint(s))
@@ -114,7 +114,7 @@ p <- ggplot(
   aes(x = month, group = status_season, y = contacts, colour = health.status)
 ) +
   geom_line()
-save_plot(output_path("contacts_by_month_health.pdf"), p)
+ggsave(output_path("contacts_by_month_health.pdf"), p, width = 6, height = 3.71)
 
 hvsl <- hvsw |>
   pivot_longer(
@@ -131,7 +131,7 @@ p <- ggplot(hvsl, aes(x = incidence, y = mc, color = health.status)) +
   ylab("Median number of contacts") +
   theme_cowplot() +
   theme(legend.position = "top")
-save_plot(output_path("contacts_vs_incidence.pdf"), p)
+ggsave(output_path("contacts_vs_incidence.pdf"), p, width = 6, height = 3.71)
 
 s <- stats::lm(
   formula = mc ~ incidence,
