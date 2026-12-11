@@ -40,8 +40,8 @@ ili <- contacts |>
   )
 colnames(ili) <- gsub("\\.", "_", colnames(ili))
 
-# Occupation and work location are not asked of everyone; set those not asked
-# to the reference level.
+# Only some participants are asked about occupation and work location. Set the
+# others to the reference level.
 working <- c(
   "paid_employment_full_time", "paid_employment_part_time", "self_employed"
 )
