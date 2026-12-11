@@ -42,6 +42,25 @@ dt_back_contacts <- contacts %>%
 
 colnames(dt_back_contacts) <- gsub("\\.", "_", colnames(dt_back_contacts))
 
+## Occupation is only asked of people in work, and work location of people in
+## work or education. Those not asked are put at the reference level, so that
+## their contact days are kept and main activity carries the difference; a
+## separate "not asked" level would be determined by main activity, and the
+## model could not tell the two apart.
+working <- c(
+  "paid_employment_full_time", "paid_employment_part_time", "self_employed"
+)
+dt_back_contacts <- dt_back_contacts %>%
+  mutate(
+    occupation = replace(
+      occupation, !(main_activity %in% working), levels(occupation)[1]
+    ),
+    work_urban_rural = replace(
+      work_urban_rural, !(main_activity %in% c(working, "school")),
+      levels(work_urban_rural)[1]
+    )
+  )
+
 participants <-
   data.frame(global_id=unique(dt_back_contacts$global_id)) %>%
   mutate(new_participant_id=1:n())
