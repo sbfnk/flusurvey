@@ -29,9 +29,7 @@ contacts <- contact_illness(dt_back_contacts, dt_symptoms)
 # required as without it a sudden cold with a headache counts as ILI.
 # A bout without a reported start date is dated by its first symptom report, so
 # its onset may lie up to one reporting interval earlier than the date used.
-bouts <- bouts_of_illness(dt_symptoms) |>
-  as.data.frame() |>
-  filter(!is.na(symptoms.start.date))
+bouts <- as.data.frame(bouts_of_illness(dt_symptoms))
 onsets <- bouts |>
   filter(ili.fever == "t") |>
   distinct(global_id, season, onset = symptoms.start.date)
