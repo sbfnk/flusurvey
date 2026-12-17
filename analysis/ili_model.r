@@ -24,12 +24,16 @@ contacts <- contact_illness(dt_back_contacts, dt_symptoms)
 # Contacts on a day of illness are mostly a consequence of the illness, as
 # people who are ill stay at home. The outcome is therefore the onset of a bout
 # of ILI with fever 2 to 7 days after a contact day on which the participant was
-# well, allowing for the incubation period and leaving out the day before onset,
-# when symptoms may already have begun. Fever is required as without it a
-# sudden cold with a headache counts as ILI.
-onsets <- bouts_of_illness(dt_symptoms) |>
+# well, allowing for the incubation period. Contact days just before the onset
+# of any bout are left out, as symptoms may already have begun. Fever is
+# required as without it a sudden cold with a headache counts as ILI.
+bouts <- bouts_of_illness(dt_symptoms) |>
   as.data.frame() |>
-  filter(ili.fever == "t", !is.na(symptoms.start.date)) |>
+  filter(!is.na(symptoms.start.date))
+onsets <- bouts |>
+  filter(ili.fever == "t") |>
+  distinct(global_id, season, onset = symptoms.start.date)
+any_onsets <- bouts |>
   distinct(global_id, season, onset = symptoms.start.date)
 
 # A contact day is kept only if a later symptom report shows whether an onset
@@ -47,6 +51,8 @@ ili <- contacts |>
   ) |>
   inner_join(last_report, by = c("global_id", "season")) |>
   filter(last_report >= contact.date + 7) |>
+  mutate(next_day = contact.date + 1) |>
+  anti_join(any_onsets, by = join_by(global_id, season, next_day == onset)) |>
   mutate(row = row_number(), from = contact.date + 2, to = contact.date + 7)
 followed_by_onset <- ili |>
   semi_join(
