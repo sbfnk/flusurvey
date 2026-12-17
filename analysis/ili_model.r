@@ -35,6 +35,11 @@ onsets <- bouts |>
   distinct(global_id, season, onset = symptoms.start.date)
 any_onsets <- bouts |>
   distinct(global_id, season, onset = symptoms.start.date)
+# Bouts whose reports leave fever or sudden onset unanswered may or may not be
+# ILI with fever, so contact days before their onset have no known outcome.
+unknown_onsets <- bouts |>
+  filter(is.na(ili.fever)) |>
+  distinct(global_id, season, onset = symptoms.start.date)
 
 # A contact day is kept only if a later symptom report shows whether an onset
 # followed it.
@@ -51,9 +56,14 @@ ili <- contacts |>
   ) |>
   inner_join(last_report, by = c("global_id", "season")) |>
   filter(last_report >= contact.date + 7) |>
-  mutate(next_day = contact.date + 1) |>
+  mutate(
+    next_day = contact.date + 1, from = contact.date + 2, to = contact.date + 7
+  ) |>
   anti_join(any_onsets, by = join_by(global_id, season, next_day == onset)) |>
-  mutate(row = row_number(), from = contact.date + 2, to = contact.date + 7)
+  anti_join(
+    unknown_onsets, by = join_by(global_id, season, from <= onset, to >= onset)
+  ) |>
+  mutate(row = row_number())
 followed_by_onset <- ili |>
   semi_join(
     onsets, by = join_by(global_id, season, from <= onset, to >= onset)
