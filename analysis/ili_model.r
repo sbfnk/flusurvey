@@ -21,14 +21,62 @@ dt_symptoms <- extract_data(
 )
 contacts <- contact_illness(dt_back_contacts, dt_symptoms)
 
+# Contacts on a day of illness are mostly a consequence of the illness, as
+# people who are ill stay at home. The outcome is therefore the onset of a bout
+# of ILI with fever 2 to 7 days after a contact day on which the participant was
+# well, allowing for the incubation period. Contact days just before the onset
+# of any bout are left out, as symptoms may already have begun. Fever is
+# required as without it a sudden cold with a headache counts as ILI.
+# A bout without a reported start date is dated by its first symptom report, so
+# its onset may lie up to one reporting interval earlier than the date used.
+bouts <- as.data.frame(bouts_of_illness(dt_symptoms))
+onsets <- bouts |>
+  filter(ili.fever == "t") |>
+  distinct(global_id, season, onset = symptoms.start.date)
+any_onsets <- bouts |>
+  distinct(global_id, season, onset = symptoms.start.date)
+# Bouts whose reports leave fever or sudden onset unanswered may or may not be
+# ILI with fever, so contact days before their onset have no known outcome.
+unknown_onsets <- bouts |>
+  filter(is.na(ili.fever)) |>
+  distinct(global_id, season, onset = symptoms.start.date)
+
+# A contact day is kept only if a later symptom report shows whether an onset
+# followed it.
+last_report <- dt_symptoms |>
+  as.data.frame() |>
+  group_by(global_id, season) |>
+  summarise(last_report = max(date), .groups = "drop")
+
 ili <- contacts |>
   as.data.frame() |>
-  filter(!is.na(current_ili), !is.na(age)) |>
+  filter(
+    follow_up == "in follow-up", current_symptoms == "no symptoms",
+    !is.na(age)
+  ) |>
+  inner_join(last_report, by = c("global_id", "season")) |>
+  filter(last_report >= contact.date + 7) |>
   mutate(
-    ili = as.integer(current_ili == "ILI"),
+    next_day = contact.date + 1, from = contact.date + 2, to = contact.date + 7
+  ) |>
+  anti_join(any_onsets, by = join_by(global_id, season, next_day == onset)) |>
+  anti_join(
+    unknown_onsets, by = join_by(global_id, season, from <= onset, to >= onset)
+  ) |>
+  mutate(row = row_number())
+followed_by_onset <- ili |>
+  semi_join(
+    onsets, by = join_by(global_id, season, from <= onset, to >= onset)
+  ) |>
+  pull(row)
+
+# Contact numbers are heavily skewed, so they enter on the log scale.
+ili <- ili |>
+  mutate(
+    ili = as.integer(row %in% followed_by_onset),
     age = as.numeric(scale(age)),
-    conversational = as.numeric(scale(conversational)),
-    physical = as.numeric(scale(physical)),
+    conversational = as.numeric(scale(log1p(conversational))),
+    physical = as.numeric(scale(log1p(physical))),
     month = factor(format(contact.date, "%m")),
     day.of.week = factor(contact.day.of.week)
   ) |>
@@ -56,6 +104,27 @@ ili <- ili |>
     )
   )
 
+# Household sizes are grouped, as the largest answers are implausible. A
+# question that was asked but not answered gets a level of its own, so that the
+# contact days are kept: dropping them changes the estimates more than the
+# covariates do.
+with_missing <- function(x) {
+  x <- droplevels(x)
+  if (!anyNA(x)) return(x)
+  factor(replace(as.character(x), is.na(x), "missing"),
+         levels = c(levels(x), "missing"))
+}
+ili <- ili |>
+  mutate(
+    nb_household = cut(
+      nb_household, c(-Inf, 1, 2, 3, 4, Inf), labels = c("1", "2", "3", "4", "5+")
+    ),
+    nb_household_children = cut(
+      nb_household_children, c(-Inf, 0, 1, 2, Inf), labels = c("0", "1", "2", "3+")
+    ),
+    across(where(is.factor), with_missing)
+  )
+
 # brm drops incomplete rows separately for each model. Keep only complete rows
 # so that all models are fitted to the same data and can be compared.
 n_before <- nrow(ili)
@@ -81,7 +150,8 @@ fit_ili <- function(terms) {
     family = bernoulli,
     prior = prior,
     chains = 4,
-    cores = 4
+    cores = 4,
+    control = list(adapt_delta = 0.95)
   )
 }
 
